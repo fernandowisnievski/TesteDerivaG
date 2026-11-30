@@ -1,4 +1,4 @@
-﻿// Essa é a implementação do HUD do jogador.
+// Implementação do HUD do jogador.
 #include "HUDJogador.h"
 #include "Components/ProgressBar.h"
 #include "Components/TextBlock.h"
@@ -9,14 +9,13 @@ UHUDJogador::UHUDJogador(const FObjectInitializer &object_initializer)
 	: Super(object_initializer) {
 }
 
-void UHUDJogador::AtualizarBarraVida(APawn *Jogador) {
-	AJogador *JogadorCast = Cast<AJogador>(Jogador);
-	if (!BarraVida || !JogadorCast)
+void UHUDJogador::AtualizarBarraVida(APawn *jogador) {
+	AJogador *jogador_cast = Cast<AJogador>(jogador);
+	if (!BarraVida || !IsValid(jogador_cast))
 		return;
-	const float percentual = FMath::Clamp(
-		static_cast<float>(JogadorCast->ObterVida()) / FMath::Max(1, JogadorCast->ObterVidaMaxima()),
-		0.0f,
-		1.0f);
+
+	const float vida_maxima = FMath::Max(1.0f, jogador_cast->ObterVidaMaxima());
+	const float percentual = FMath::Clamp(jogador_cast->ObterVida() / vida_maxima, 0.0f, 1.0f);
 	BarraVida->SetPercent(percentual);
 }
 
@@ -26,6 +25,6 @@ void UHUDJogador::AtualizarObjetivo(const FText &novo_objetivo) {
 		texto_objetivo->SetText(objetivo);
 }
 
-void UHUDJogador::AtualizarAtalhos(const TArray<AItem *> &NovosAtalhos) {
-	Atalhos = NovosAtalhos;
+void UHUDJogador::AtualizarAtalhos(const TArray<AItem *> &novos_atalhos) {
+	atalhos = novos_atalhos;
 }
