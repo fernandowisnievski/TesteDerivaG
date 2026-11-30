@@ -1,55 +1,87 @@
-﻿// Essa é a classe do controle do jogador.
+// Classe de controle do jogador.
 #pragma once
+
 #include "CoreMinimal.h"
 #include "GameFramework/PlayerController.h"
 #include "MeuPlayerControl.generated.h"
 
+class APorta;
 class UHUDJogador;
 class UMenuPausa;
 class UTelaInventario;
 class UTelaMorte;
 class UInputComponent;
+
 UCLASS()
 class ADERIVA_API AMeuPlayerController : public APlayerController
 {
 	GENERATED_BODY()
+
 protected:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "HUD")
 	TSubclassOf<UHUDJogador> classe_hub;
+
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "HUD")
-	UHUDJogador *hub;
+	UHUDJogador* hub;
+
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Menu")
 	TSubclassOf<UMenuPausa> classe_menu_pausa;
+
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "HUD")
-	UMenuPausa *menu;
+	UMenuPausa* menu;
+
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Inventário")
 	TSubclassOf<UTelaInventario> classe_tela_inventario;
+
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "HUD")
-		UTelaInventario *inventario;
+	UTelaInventario* inventario;
+
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "TelaMorte")
 	TSubclassOf<UTelaMorte> tela_morte;
+
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "HUD")
-	UTelaMorte *morte;
+	UTelaMorte* morte;
+
+	// Porta atualmente dentro da área de interação do jogador.
+	UPROPERTY()
+	APorta* porta_proxima;
+
 public:
 	AMeuPlayerController();
-	UFUNCTION(BlueprintCallable, Category = "PlayerControler")
-	void BeginPlay() override;
-	UFUNCTION(BlueprintCallable, Category = "PlayerControler")
-	void SetupInputComponent() override;
-	UFUNCTION(BlueprintCallable, Category = "PlayerControler")
+
+	virtual void BeginPlay() override;
+	virtual void SetupInputComponent() override;
+
+	UFUNCTION(BlueprintCallable, Category = "PlayerController")
 	void Pausar();
-	UFUNCTION(BlueprintCallable, Category = "PlayerControler")
+
+	UFUNCTION(BlueprintCallable, Category = "PlayerController")
 	void Despausar();
-	UFUNCTION(BlueprintCallable, Category = "PlayerControler")
+
+	UFUNCTION(BlueprintCallable, Category = "PlayerController")
 	void AbrirInventario();
-	UFUNCTION(BlueprintCallable, Category = "PlayerControler")
+
+	UFUNCTION(BlueprintCallable, Category = "PlayerController")
 	void FecharInventario();
-	UFUNCTION(BlueprintCallable, Category = "PlayerControler")
+
+	UFUNCTION(BlueprintCallable, Category = "PlayerController")
 	void MostrarTelaMorte();
-	UFUNCTION(BlueprintCallable, Category = "PlayerControler")
+
+	UFUNCTION(BlueprintCallable, Category = "PlayerController")
 	void UsarItem();
-	UFUNCTION(BlueprintCallable, Category = "PlayerControler")
+
+	UFUNCTION(BlueprintCallable, Category = "PlayerController")
 	void AtualizarHUD();
-	UFUNCTION(BlueprintCallable, Category = "PlayerControler")
-	void AtualizarObjetivo(const FText &novo_objetivo);
+
+	UFUNCTION(BlueprintCallable, Category = "PlayerController")
+	void AtualizarObjetivo(const FText& novo_objetivo);
+
+	UFUNCTION(BlueprintCallable, Category = "Porta")
+	void DefinirPortaProxima(APorta* nova_porta);
+
+	UFUNCTION(BlueprintCallable, Category = "Porta")
+	void LimparPortaProxima(APorta* porta_a_limpar);
+
+	UFUNCTION(BlueprintCallable, Category = "Porta")
+	void InteragirComPorta();
 };
