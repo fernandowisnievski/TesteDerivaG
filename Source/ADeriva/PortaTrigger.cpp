@@ -1,33 +1,67 @@
-// Implementação do trigger da porta.
+// Implementação da área de proximidade da porta.
 #include "PortaTrigger.h"
+
 #include "Components/BoxComponent.h"
-#include "Components/StaticMeshComponent.h"
+#include "MeuPlayerControl.h"
+#include "Porta.h"
 #include "Jogador.h"
 
-APortaTrigger::APortaTrigger() {
+APortaTrigger::APortaTrigger()
+{
 	PrimaryActorTick.bCanEverTick = false;
-	bPortaAberta = false;
-	porta_mesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("porta_mesh"));
-	RootComponent = porta_mesh;
-	trigger_box = CreateDefaultSubobject<UBoxComponent>(TEXT("trigger_box"));
-	trigger_box->SetupAttachment(RootComponent);
+
+	trigger_box = CreateDefaultSubobject<UBoxComponent>(TEXT("TriggerBox"));
+	RootComponent = trigger_box;
+
+	trigger_box->SetBoxExtent(FVector(120.0f, 100.0f, 120.0f));
+	trigger_box->SetCollisionEnabled(ECollisionEnabled::QueryOnly);
+	trigger_box->SetCollisionObjectType(ECC_WorldDynamic);
+	trigger_box->SetCollisionResponseToAllChannels(ECR_Ignore);
+	trigger_box->SetCollisionResponseToChannel(ECC_Pawn, ECR_Overlap);
+	trigger_box->SetGenerateOverlapEvents(true);
+
+	porta = nullptr;
 }
 
-void APortaTrigger::BeginPlay() {
+void APortaTrigger::BeginPlay()
+{
 	Super::BeginPlay();
+
 	if (trigger_box)
+	{
 		trigger_box->OnComponentBeginOverlap.AddDynamic(this, &APortaTrigger::OnTriggerBeginOverlap);
+		trigger_box->OnComponentEndOverlap.AddDynamic(this, &APortaTrigger::OnTriggerEndOverlap);
+	}
 }
 
 void APortaTrigger::OnTriggerBeginOverlap(
-	UPrimitiveComponent *overlapped_component,
-	AActor *other_actor,
-	UPrimitiveComponent *other_comp,
+	UPrimitiveComponent* overlapped_component,
+	AActor* other_actor,
+	UPrimitiveComponent* other_comp,
 	int32 other_body_index,
 	bool bFromSweep,
-	const FHitResult &sweep_result) {
-	if (!bPortaAberta && IsValid(porta) && porta->Destrancada() && Cast<AJogador>(other_actor)) {
-		porta->AddActorLocalRotation(porta_delta_rotation);
-		bPortaAberta = true;
-	}
+	const FHitResult& sweep_result)
+{
+	AJogador* jogador = Cast<AJogador>(other_actor);
+	if (!jogador || !IsValid(porta))
+		return;
+
+	AMeuPlayerController* controller = Cast<AMeuPlayerController>(jogador->GetController());
+	if (controller)
+		controller->DefinirPortaProxima(porta);
+}
+
+void APortaTrigger::OnTriggerEndOverlap(
+	UPrimitiveComponent* overlapped_component,
+	AActor* other_actor,
+	UPrimitiveComponent* other_comp,
+	int32 other_body_index)
+{
+	AJogador* jogador = Cast<AJogador>(other_actor);
+	if (!jogador)
+		return;
+
+	AMeuPlayerController* controller = Cast<AMeuPlayerController>(jogador->GetController());
+	if (controller)
+		controller->LimparPortaProxima(porta);
 }
