@@ -1,4 +1,4 @@
-﻿#include "tela_morte.h"
+﻿#include "TelaMorte.h"
 #include "MenuInicial.h"
 #include "GameFramework/PlayerController.h"
 #include "Kismet/GameplayStatics.h"

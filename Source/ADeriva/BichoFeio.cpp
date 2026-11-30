@@ -38,7 +38,7 @@ void ABichoFeio::Farejar(AActor *alvo) {
 	if (!IsValid(jogador))
 		return;
 
-	const bool bJogadorAgachado = jogador->IsCrouched();
+	const bool bJogadorAgachado = jogador->bIsCrouched;
 	const FVector origem = GetActorLocation();
 	const FVector destino = jogador->GetActorLocation();
 	const float distancia = FVector::Dist(origem, destino);

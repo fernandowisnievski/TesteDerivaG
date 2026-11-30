@@ -12,7 +12,5 @@ class ADERIVA_API AMunicao : public AItem {
 public:
 	AMunicao();
 	virtual void BeginPlay() override;
-
-	UFUNCTION(BlueprintCallable, Category = "Municao")
 	void UsarItem(AJogador *jogador = nullptr, AActor *ator = nullptr) override;
 };
