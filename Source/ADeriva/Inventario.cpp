@@ -1,7 +1,4 @@
-﻿#include "inventario.h"
-#include "Components/SceneComponent.h"
-#include "Lanterna.h"
-#include "Canivete.h"
+#include "Inventario.h"
 
 UInventario::UInventario() {
 	PrimaryComponentTick.bCanEverTick = false;
@@ -16,28 +13,34 @@ void UInventario::BeginPlay() {
 }
 
 void UInventario::AdicionarItem(AItem *item) {
-	if (!IsValid(item) || !GetOwner() || !GetOwner()->GetRootComponent() || itens.Contains(item))
+	AActor *dono = GetOwner();
+	if (!IsValid(item) || !IsValid(dono) || !dono->GetRootComponent() || itens.Contains(item))
 		return;
+
 	itens.Add(item);
+	item->SetOwner(dono);
 	item->SetActorEnableCollision(false);
 	item->SetActorHiddenInGame(true);
-	item->AttachToComponent(GetOwner()->GetRootComponent(), FAttachmentTransformRules::KeepWorldTransform);
+	item->AttachToComponent(dono->GetRootComponent(), FAttachmentTransformRules::KeepWorldTransform);
+
 	if (!item_na_mao)
 		TrocarItemMao(item);
 }
 
 void UInventario::TrocarItemMao(AItem *item) {
-	if (!IsValid(item) || !itens.Contains(item) || !GetOwner() || !GetOwner()->GetRootComponent())
+	AActor *dono = GetOwner();
+	if (!IsValid(item) || !itens.Contains(item) || !IsValid(dono) || !dono->GetRootComponent())
 		return;
 
 	if (IsValid(item_na_mao)) {
 		item_na_mao->SetActorHiddenInGame(true);
 		item_na_mao->SetActorEnableCollision(false);
 	}
+
 	item_na_mao = item;
 	item_na_mao->SetActorHiddenInGame(false);
 	item_na_mao->SetActorEnableCollision(false);
-	item_na_mao->AttachToComponent(GetOwner()->GetRootComponent(), FAttachmentTransformRules::SnapToTargetNotIncludingScale);
+	item_na_mao->AttachToComponent(dono->GetRootComponent(), FAttachmentTransformRules::SnapToTargetNotIncludingScale);
 }
 
 void UInventario::DroparItem(AItem *item) {
@@ -46,10 +49,12 @@ void UInventario::DroparItem(AItem *item) {
 
 	if (item_na_mao == item)
 		item_na_mao = nullptr;
+
 	item->DetachFromActor(FDetachmentTransformRules::KeepWorldTransform);
-	if (GetOwner()) {
-		item->SetActorLocation(GetOwner()->GetActorLocation() + GetOwner()->GetActorForwardVector() * 100.0f);
-	}
+	if (AActor *dono = GetOwner())
+		item->SetActorLocation(dono->GetActorLocation() + dono->GetActorForwardVector() * 100.0f);
+
+	item->SetOwner(nullptr);
 	item->SetActorHiddenInGame(false);
 	item->SetActorEnableCollision(true);
 }
