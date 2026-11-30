@@ -1,13 +1,13 @@
-﻿// Essa é a implementação do MeuPlaayerControl.
+// Implementação do controller do jogador.
 #include "MeuPlayerControl.h"
 #include "HUDJogador.h"
 #include "Item.h"
-#include "inventario.h"
-#include "jogador.h"
+#include "Inventario.h"
+#include "Jogador.h"
 #include "MenuPausa.h"
 #include "MeuGameInstance.h"
 #include "TelaInventario.h"
-#include "tela_morte.h"
+#include "TelaMorte.h"
 #include "Blueprint/UserWidget.h"
 #include "Components/InputComponent.h"
 #include "Engine/World.h"
@@ -84,8 +84,10 @@ void AMeuPlayerController::AbrirInventario() {
 		UE_LOG(LogTemp, Warning, TEXT("classe_tela_inventario nao foi definida no PlayerController."));
 		return;
 	}
-	if (AJogador *jogador = Cast<AJogador>(GetPawn()))
-		inventario->AbrirInventario(jogador->ObterInventario());
+	if (AJogador *jogador = Cast<AJogador>(GetPawn())) {
+		if (UInventario *inventario_jogador = jogador->ObterInventario())
+			inventario->AbrirInventario(inventario_jogador);
+	}
 	inventario->AddToViewport();
 	bShowMouseCursor = true;
 	SetInputMode(FInputModeUIOnly());
@@ -117,22 +119,30 @@ void AMeuPlayerController::MostrarTelaMorte() {
 
 void AMeuPlayerController::UsarItem() {
 	AJogador *jogador = Cast<AJogador>(GetPawn());
+	if (!IsValid(jogador))
+		return;
+
 	UInventario *inventario_jogador = jogador->ObterInventario();
+	if (!IsValid(inventario_jogador))
+		return;
+
 	AItem *item = inventario_jogador->ObterItemNaMao();
 	if (!IsValid(item) || !GetWorld())
 		return;
+
 	FVector origem;
 	FRotator rotacao;
 	GetPlayerViewPoint(origem, rotacao);
+
 	FHitResult resultado;
 	const FVector fim = origem + rotacao.Vector() * 300.0f;
 	FCollisionQueryParams parametros(SCENE_QUERY_STAT(UsarItem), true);
 	parametros.AddIgnoredActor(this);
 	parametros.AddIgnoredActor(jogador);
-	AActor *alvo = GetWorld()->LineTraceSingleByChannel(resultado,
-		origem, fim,
-		ECC_Visibility,
-		parametros) ? resultado.GetActor() : nullptr;
+
+	AActor *alvo = GetWorld()->LineTraceSingleByChannel(
+		resultado, origem, fim, ECC_Visibility, parametros) ? resultado.GetActor() : nullptr;
+
 	item->UsarItem(jogador, alvo);
 	if (!IsValid(item)) {
 		inventario_jogador->RemoverItem(item);
@@ -141,12 +151,13 @@ void AMeuPlayerController::UsarItem() {
 }
 
 void AMeuPlayerController::AtualizarHUD() {
-	if (hub) {
-		if (AJogador *jogador = Cast<AJogador>(GetPawn())) {
-			hub->AtualizarBarraVida(jogador);
-			if (jogador->ObterInventario())
-				hub->AtualizarAtalhos(jogador->ObterInventario()->ObterItens());
-		}
+	if (!hub)
+		return;
+
+	if (AJogador *jogador = Cast<AJogador>(GetPawn())) {
+		hub->AtualizarBarraVida(jogador);
+		if (UInventario *inventario_jogador = jogador->ObterInventario())
+			hub->AtualizarAtalhos(inventario_jogador->ObterItens());
 	}
 }
 
