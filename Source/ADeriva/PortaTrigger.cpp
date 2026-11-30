@@ -1,10 +1,8 @@
-﻿// Essa é a implementação do trigger da porta.
-// Eu copiei do pdf do professor, aí a gente altera se precisar de alguma alteração.
+// Implementação do trigger da porta.
 #include "PortaTrigger.h"
-#include "CoreMinimal.h"
 #include "Components/BoxComponent.h"
 #include "Components/StaticMeshComponent.h"
-#include "jogador.h"
+#include "Jogador.h"
 
 APortaTrigger::APortaTrigger() {
 	PrimaryActorTick.bCanEverTick = false;
@@ -28,7 +26,7 @@ void APortaTrigger::OnTriggerBeginOverlap(
 	int32 other_body_index,
 	bool bFromSweep,
 	const FHitResult &sweep_result) {
-	if (!bPortaAberta && porta && porta->Destrancada() && Cast<AJogador>(other_actor)) {
+	if (!bPortaAberta && IsValid(porta) && porta->Destrancada() && Cast<AJogador>(other_actor)) {
 		porta->AddActorLocalRotation(porta_delta_rotation);
 		bPortaAberta = true;
 	}
