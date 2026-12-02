@@ -223,7 +223,7 @@ void AMeuPlayerController::LimparPortaProxima(APorta* porta_a_limpar)
 void AMeuPlayerController::InteragirComPorta()
 {
 	UE_LOG(LogTemp, Warning, TEXT("TECLA E PRESSIONADA!"));
-	
+
 	if (UGameplayStatics::IsGamePaused(this) || (inventario && inventario->IsInViewport()))
 		return;
 
@@ -240,5 +240,6 @@ void AMeuPlayerController::InteragirComPorta()
 	UInventario* inventario_jogador = jogador->ObterInventario();
 	AItem* item_na_mao = IsValid(inventario_jogador) ? inventario_jogador->ObterItemNaMao() : nullptr;
 
-	porta_proxima->Abrir(item_na_mao);
+	// A interação alterna o estado: abre (validando a chave) ou fecha.
+	porta_proxima->Interagir(item_na_mao);
 }
