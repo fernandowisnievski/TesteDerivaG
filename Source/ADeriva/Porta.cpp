@@ -8,7 +8,7 @@
 
 APorta::APorta()
 {
-	PrimaryActorTick.bCanEverTick = false;
+	PrimaryActorTick.bCanEverTick = true;
 
 	mesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("PortaMesh"));
 	RootComponent = mesh;
@@ -20,8 +20,14 @@ APorta::APorta()
 	macaneta = nullptr;
 	bTrancada = true;
 	bPortaAberta = false;
-	rotacao_abertura = FRotator(0.0f, 90.0f, 0.0f);
+	bEmMovimento = false;
+	bDestinoAberto = false;
+	tempo_movimento = 0.0f;
+	duracao_movimento = 1.0f;
+	rotacao_abertura = FRotator(0.0f, 70.0f, 0.0f);
 	rotacao_fechada = FRotator::ZeroRotator;
+	rotacao_inicio_movimento = FQuat::Identity;
+	rotacao_alvo_movimento = FQuat::Identity;
 }
 
 void APorta::PrepararAcessorio(AActor* acessorio)
@@ -46,9 +52,30 @@ void APorta::PrepararAcessorio(AActor* acessorio)
 	acessorio->SetActorEnableCollision(false);
 }
 
+void APorta::IniciarMovimento(bool abrir)
+{
+	if (!mesh || bEmMovimento)
+		return;
+
+	bEmMovimento = true;
+	bDestinoAberto = abrir;
+	tempo_movimento = 0.0f;
+	rotacao_inicio_movimento = GetActorQuat();
+
+	if (abrir)
+	{
+		// Equivale a aplicar a rotação de abertura no espaço local da porta.
+		rotacao_alvo_movimento = rotacao_fechada.Quaternion() * rotacao_abertura.Quaternion();
+	}
+	else
+	{
+		rotacao_alvo_movimento = rotacao_fechada.Quaternion();
+	}
+}
+
 void APorta::Abrir(AItem* item_segurado)
 {
-	if (bPortaAberta || !mesh)
+	if (bPortaAberta || bEmMovimento || !mesh)
 		return;
 
 	if (bTrancada)
@@ -63,24 +90,22 @@ void APorta::Abrir(AItem* item_segurado)
 		bTrancada = false;
 	}
 
-	// O pivô da malha está na dobradiça. Girar o ator em torno do root
-	// move também a colisão e os acessórios anexados à folha.
-	AddActorLocalRotation(rotacao_abertura);
-	bPortaAberta = true;
+	IniciarMovimento(true);
 }
 
 void APorta::Fechar()
 {
-	if (!bPortaAberta || !mesh)
+	if (!bPortaAberta || bEmMovimento || !mesh)
 		return;
 
-	// Restaura a orientação original capturada no BeginPlay.
-	SetActorRotation(rotacao_fechada);
-	bPortaAberta = false;
+	IniciarMovimento(false);
 }
 
 void APorta::Interagir(AItem* item_segurado)
 {
+	if (bEmMovimento)
+		return;
+
 	if (bPortaAberta)
 	{
 		Fechar();
@@ -88,6 +113,30 @@ void APorta::Interagir(AItem* item_segurado)
 	}
 
 	Abrir(item_segurado);
+}
+
+void APorta::Tick(float DeltaTime)
+{
+	Super::Tick(DeltaTime);
+
+	if (!bEmMovimento)
+		return;
+
+	tempo_movimento += DeltaTime;
+	const float duracao = FMath::Max(duracao_movimento, 0.1f);
+	const float alpha = FMath::Clamp(tempo_movimento / duracao, 0.0f, 1.0f);
+
+	// Interpolação suave, com duração total de aproximadamente 1 segundo.
+	const float alpha_suave = FMath::InterpEaseInOut(0.0f, 1.0f, alpha, 2.0f);
+	const FQuat rotacao_atual = FQuat::Slerp(rotacao_inicio_movimento, rotacao_alvo_movimento, alpha_suave);
+	SetActorRotation(rotacao_atual);
+
+	if (alpha >= 1.0f)
+	{
+		SetActorRotation(rotacao_alvo_movimento);
+		bPortaAberta = bDestinoAberto;
+		bEmMovimento = false;
+	}
 }
 
 bool APorta::Destrancada() const
