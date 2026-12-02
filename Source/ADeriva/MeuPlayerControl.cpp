@@ -222,6 +222,8 @@ void AMeuPlayerController::LimparPortaProxima(APorta* porta_a_limpar)
 
 void AMeuPlayerController::InteragirComPorta()
 {
+	UE_LOG(LogTemp, Warning, TEXT("TECLA E PRESSIONADA!"));
+	
 	if (UGameplayStatics::IsGamePaused(this) || (inventario && inventario->IsInViewport()))
 		return;
 

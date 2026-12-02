@@ -12,6 +12,8 @@ APorta::APorta()
 	mesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("PortaMesh"));
 	RootComponent = mesh;
 
+	mesh->SetMobility(EComponentMobility::Movable);
+
 	chave = nullptr;
 	bTrancada = true;
 	bPortaAberta = false;
@@ -48,4 +50,14 @@ bool APorta::Destrancada() const
 bool APorta::EstaAberta() const
 {
 	return bPortaAberta;
+}
+
+void APorta::BeginPlay()
+{
+	Super::BeginPlay();
+
+	if (mesh)
+	{
+		mesh->SetMobility(EComponentMobility::Movable);
+	}
 }

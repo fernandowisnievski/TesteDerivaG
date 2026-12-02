@@ -45,4 +45,6 @@ public:
 
 	UFUNCTION(BlueprintPure, Category = "Porta")
 	bool PrecisaDeChave() const { return bTrancada; }
+
+	virtual void BeginPlay() override;
 };
