@@ -63,9 +63,9 @@ void APorta::Abrir(AItem* item_segurado)
 		bTrancada = false;
 	}
 
-	// A malha tem o pivô na dobradiça; sua rotação local gira a folha
-	// em torno desse pivô e a colisão acompanha o movimento.
-	mesh->SetRelativeRotation(rotacao_fechada + rotacao_abertura);
+	// O pivô da malha está na dobradiça. Girar o ator em torno do root
+	// move também a colisão e os acessórios anexados à folha.
+	AddActorLocalRotation(rotacao_abertura);
 	bPortaAberta = true;
 }
 
@@ -74,7 +74,8 @@ void APorta::Fechar()
 	if (!bPortaAberta || !mesh)
 		return;
 
-	mesh->SetRelativeRotation(rotacao_fechada);
+	// Restaura a orientação original capturada no BeginPlay.
+	SetActorRotation(rotacao_fechada);
 	bPortaAberta = false;
 }
 
@@ -107,7 +108,7 @@ void APorta::BeginPlay()
 		return;
 
 	mesh->SetMobility(EComponentMobility::Movable);
-	rotacao_fechada = mesh->GetRelativeRotation();
+	rotacao_fechada = GetActorRotation();
 
 	// Anexa as peças independentes à folha da porta, mantendo exatamente
 	// o posicionamento que já tinham no cenário.
