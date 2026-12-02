@@ -2,6 +2,7 @@
 #include "Porta.h"
 
 #include "Chave.h"
+#include "Components/SceneComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Item.h"
 
@@ -15,14 +16,39 @@ APorta::APorta()
 	mesh->SetMobility(EComponentMobility::Movable);
 
 	chave = nullptr;
+	trinco = nullptr;
+	macaneta = nullptr;
 	bTrancada = true;
 	bPortaAberta = false;
 	rotacao_abertura = FRotator(0.0f, 90.0f, 0.0f);
+	rotacao_fechada = FRotator::ZeroRotator;
+}
+
+void APorta::PrepararAcessorio(AActor* acessorio)
+{
+	if (!IsValid(acessorio) || acessorio == this || !mesh)
+		return;
+
+	USceneComponent* raiz_acessorio = acessorio->GetRootComponent();
+	if (!raiz_acessorio)
+	{
+		UE_LOG(LogTemp, Warning, TEXT("Acessorio da porta nao possui RootComponent."));
+		return;
+	}
+
+	// O acessório pode ter sido colocado como StaticMeshActor no cenário.
+	// Tornamos sua raiz móvel e preservamos o transform mundial ao anexá-lo.
+	raiz_acessorio->SetMobility(EComponentMobility::Movable);
+	acessorio->AttachToComponent(mesh, FAttachmentTransformRules::KeepWorldTransform);
+
+	// Trinco e maçaneta são peças visuais; a colisão que bloqueia a passagem
+	// deve ser a da própria folha da porta.
+	acessorio->SetActorEnableCollision(false);
 }
 
 void APorta::Abrir(AItem* item_segurado)
 {
-	if (bPortaAberta)
+	if (bPortaAberta || !mesh)
 		return;
 
 	if (bTrancada)
@@ -37,9 +63,30 @@ void APorta::Abrir(AItem* item_segurado)
 		bTrancada = false;
 	}
 
-	// A rotação é aplicada uma única vez, de forma instantânea.
-	AddActorLocalRotation(rotacao_abertura);
+	// A malha tem o pivô na dobradiça; sua rotação local gira a folha
+	// em torno desse pivô e a colisão acompanha o movimento.
+	mesh->SetRelativeRotation(rotacao_fechada + rotacao_abertura);
 	bPortaAberta = true;
+}
+
+void APorta::Fechar()
+{
+	if (!bPortaAberta || !mesh)
+		return;
+
+	mesh->SetRelativeRotation(rotacao_fechada);
+	bPortaAberta = false;
+}
+
+void APorta::Interagir(AItem* item_segurado)
+{
+	if (bPortaAberta)
+	{
+		Fechar();
+		return;
+	}
+
+	Abrir(item_segurado);
 }
 
 bool APorta::Destrancada() const
@@ -56,8 +103,14 @@ void APorta::BeginPlay()
 {
 	Super::BeginPlay();
 
-	if (mesh)
-	{
-		mesh->SetMobility(EComponentMobility::Movable);
-	}
+	if (!mesh)
+		return;
+
+	mesh->SetMobility(EComponentMobility::Movable);
+	rotacao_fechada = mesh->GetRelativeRotation();
+
+	// Anexa as peças independentes à folha da porta, mantendo exatamente
+	// o posicionamento que já tinham no cenário.
+	PrepararAcessorio(trinco);
+	PrepararAcessorio(macaneta);
 }
