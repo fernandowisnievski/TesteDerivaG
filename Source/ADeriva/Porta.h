@@ -33,30 +33,36 @@ protected:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Porta|Fechadura")
 	bool bTrancada;
 
-	// Rotação local aplicada quando a porta abre. Ajuste o sinal do yaw
-	// no Details caso esta porta precise abrir para o lado oposto.
+	// Rotação local aplicada quando a porta abre.
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Porta|Movimento")
 	FRotator rotacao_abertura;
 
-	// Rotação original da malha, capturada no BeginPlay.
+	// Duração, em segundos, para completar a abertura ou o fechamento.
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Porta|Movimento", meta = (ClampMin = "0.1"))
+	float duracao_movimento;
+
+	// Rotação original da porta, capturada no BeginPlay.
 	FRotator rotacao_fechada;
 
 	bool bPortaAberta;
+	bool bEmMovimento;
+	bool bDestinoAberto;
+	float tempo_movimento;
+	FQuat rotacao_inicio_movimento;
+	FQuat rotacao_alvo_movimento;
 
 	void PrepararAcessorio(AActor* acessorio);
+	void IniciarMovimento(bool abrir);
 
 public:
 	APorta();
 
-	// Abre a porta. Se estiver trancada, exige a chave configurada.
 	UFUNCTION(BlueprintCallable, Category = "Porta")
 	void Abrir(AItem* item_segurado);
 
-	// Fecha a porta sem exigir a chave novamente.
 	UFUNCTION(BlueprintCallable, Category = "Porta")
 	void Fechar();
 
-	// Alterna entre abrir e fechar. É o método usado pela interação do jogador.
 	UFUNCTION(BlueprintCallable, Category = "Porta")
 	void Interagir(AItem* item_segurado);
 
@@ -70,4 +76,5 @@ public:
 	bool PrecisaDeChave() const { return bTrancada; }
 
 	virtual void BeginPlay() override;
+	virtual void Tick(float DeltaTime) override;
 };
