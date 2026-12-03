@@ -1,4 +1,4 @@
-// Implementação da área de proximidade da porta.
+// Implementação da área de proximidade de várias portas.
 #include "PortaTrigger.h"
 
 #include "Components/BoxComponent.h"
@@ -19,8 +19,6 @@ APortaTrigger::APortaTrigger()
 	trigger_box->SetCollisionResponseToAllChannels(ECR_Ignore);
 	trigger_box->SetCollisionResponseToChannel(ECC_Pawn, ECR_Overlap);
 	trigger_box->SetGenerateOverlapEvents(true);
-
-	porta = nullptr;
 }
 
 void APortaTrigger::BeginPlay()
@@ -43,12 +41,12 @@ void APortaTrigger::OnTriggerBeginOverlap(
 	const FHitResult& sweep_result)
 {
 	AJogador* jogador = Cast<AJogador>(other_actor);
-	if (!jogador || !IsValid(porta))
+	if (!jogador)
 		return;
 
 	AMeuPlayerController* controller = Cast<AMeuPlayerController>(jogador->GetController());
 	if (controller)
-		controller->DefinirPortaProxima(porta);
+		controller->AdicionarPortasProximas(portas);
 }
 
 void APortaTrigger::OnTriggerEndOverlap(
@@ -63,5 +61,5 @@ void APortaTrigger::OnTriggerEndOverlap(
 
 	AMeuPlayerController* controller = Cast<AMeuPlayerController>(jogador->GetController());
 	if (controller)
-		controller->LimparPortaProxima(porta);
+		controller->RemoverPortasProximas(portas);
 }
