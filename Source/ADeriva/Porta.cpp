@@ -10,10 +10,17 @@ APorta::APorta()
 {
 	PrimaryActorTick.bCanEverTick = true;
 
-	mesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("PortaMesh"));
-	RootComponent = mesh;
+	raiz_porta = CreateDefaultSubobject<USceneComponent>(TEXT("RaizPorta"));
+	RootComponent = raiz_porta;
 
+	pivo_porta = CreateDefaultSubobject<USceneComponent>(TEXT("PivoPorta"));
+	pivo_porta->SetupAttachment(RootComponent);
+
+	mesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("PortaMesh"));
+	mesh->SetupAttachment(pivo_porta);
 	mesh->SetMobility(EComponentMobility::Movable);
+
+	deslocamento_pivo = FVector::ZeroVector;
 
 	chave = nullptr;
 	trinco = nullptr;
@@ -28,6 +35,19 @@ APorta::APorta()
 	rotacao_fechada = FRotator::ZeroRotator;
 	rotacao_inicio_movimento = FQuat::Identity;
 	rotacao_alvo_movimento = FQuat::Identity;
+}
+
+void APorta::OnConstruction(const FTransform& Transform)
+{
+	Super::OnConstruction(Transform);
+
+	if (!pivo_porta || !mesh)
+		return;
+
+	// Move o pivô até a dobradiça e compensa a malha pelo mesmo valor
+	// no sentido oposto. Assim, a geometria permanece no mesmo lugar.
+	pivo_porta->SetRelativeLocation(deslocamento_pivo);
+	mesh->SetRelativeLocation(-deslocamento_pivo);
 }
 
 void APorta::PrepararAcessorio(AActor* acessorio)
@@ -54,17 +74,17 @@ void APorta::PrepararAcessorio(AActor* acessorio)
 
 void APorta::IniciarMovimento(bool abrir)
 {
-	if (!mesh || bEmMovimento)
+	if (!pivo_porta || bEmMovimento)
 		return;
 
 	bEmMovimento = true;
 	bDestinoAberto = abrir;
 	tempo_movimento = 0.0f;
-	rotacao_inicio_movimento = GetActorQuat();
+	rotacao_inicio_movimento = pivo_porta->GetRelativeRotation().Quaternion();
 
 	if (abrir)
 	{
-		// Equivale a aplicar a rotação de abertura no espaço local da porta.
+		// A rotação é aplicada ao componente do pivô, não ao ator inteiro.
 		rotacao_alvo_movimento = rotacao_fechada.Quaternion() * rotacao_abertura.Quaternion();
 	}
 	else
@@ -75,7 +95,7 @@ void APorta::IniciarMovimento(bool abrir)
 
 void APorta::Abrir(AItem* item_segurado)
 {
-	if (bPortaAberta || bEmMovimento || !mesh)
+	if (bPortaAberta || bEmMovimento || !pivo_porta)
 		return;
 
 	if (bTrancada)
@@ -95,7 +115,7 @@ void APorta::Abrir(AItem* item_segurado)
 
 void APorta::Fechar()
 {
-	if (!bPortaAberta || bEmMovimento || !mesh)
+	if (!bPortaAberta || bEmMovimento || !pivo_porta)
 		return;
 
 	IniciarMovimento(false);
@@ -119,7 +139,7 @@ void APorta::Tick(float DeltaTime)
 {
 	Super::Tick(DeltaTime);
 
-	if (!bEmMovimento)
+	if (!bEmMovimento || !pivo_porta)
 		return;
 
 	tempo_movimento += DeltaTime;
@@ -129,11 +149,11 @@ void APorta::Tick(float DeltaTime)
 	// Interpolação suave, com duração total de aproximadamente 1 segundo.
 	const float alpha_suave = FMath::InterpEaseInOut(0.0f, 1.0f, alpha, 2.0f);
 	const FQuat rotacao_atual = FQuat::Slerp(rotacao_inicio_movimento, rotacao_alvo_movimento, alpha_suave);
-	SetActorRotation(rotacao_atual);
+	pivo_porta->SetRelativeRotation(rotacao_atual);
 
 	if (alpha >= 1.0f)
 	{
-		SetActorRotation(rotacao_alvo_movimento);
+		pivo_porta->SetRelativeRotation(rotacao_alvo_movimento);
 		bPortaAberta = bDestinoAberto;
 		bEmMovimento = false;
 	}
@@ -153,11 +173,11 @@ void APorta::BeginPlay()
 {
 	Super::BeginPlay();
 
-	if (!mesh)
+	if (!mesh || !pivo_porta)
 		return;
 
 	mesh->SetMobility(EComponentMobility::Movable);
-	rotacao_fechada = GetActorRotation();
+	rotacao_fechada = pivo_porta->GetRelativeRotation();
 
 	// Anexa as peças independentes à folha da porta, mantendo exatamente
 	// o posicionamento que já tinham no cenário.
