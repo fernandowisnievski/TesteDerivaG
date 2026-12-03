@@ -22,7 +22,6 @@ AMeuPlayerController::AMeuPlayerController()
 	menu = nullptr;
 	inventario = nullptr;
 	morte = nullptr;
-	porta_proxima = nullptr;
 }
 
 void AMeuPlayerController::BeginPlay()
@@ -208,16 +207,21 @@ void AMeuPlayerController::AtualizarObjetivo(const FText& novo_objetivo)
 		hub->AtualizarObjetivo(novo_objetivo);
 }
 
-void AMeuPlayerController::DefinirPortaProxima(APorta* nova_porta)
+void AMeuPlayerController::AdicionarPortasProximas(const TArray<APorta*>& novas_portas)
 {
-	porta_proxima = IsValid(nova_porta) ? nova_porta : nullptr;
+	for (APorta* porta : novas_portas)
+	{
+		if (IsValid(porta))
+			portas_proximas.AddUnique(porta);
+	}
 }
 
-void AMeuPlayerController::LimparPortaProxima(APorta* porta_a_limpar)
+void AMeuPlayerController::RemoverPortasProximas(const TArray<APorta*>& portas_a_remover)
 {
-	// Evita que a saída de uma área apague outra porta que já esteja ativa.
-	if (porta_proxima == porta_a_limpar)
-		porta_proxima = nullptr;
+	for (APorta* porta : portas_a_remover)
+	{
+		portas_proximas.Remove(porta);
+	}
 }
 
 void AMeuPlayerController::InteragirComPorta()
@@ -227,12 +231,6 @@ void AMeuPlayerController::InteragirComPorta()
 	if (UGameplayStatics::IsGamePaused(this) || (inventario && inventario->IsInViewport()))
 		return;
 
-	if (!IsValid(porta_proxima))
-	{
-		porta_proxima = nullptr;
-		return;
-	}
-
 	AJogador* jogador = Cast<AJogador>(GetPawn());
 	if (!IsValid(jogador))
 		return;
@@ -240,6 +238,16 @@ void AMeuPlayerController::InteragirComPorta()
 	UInventario* inventario_jogador = jogador->ObterInventario();
 	AItem* item_na_mao = IsValid(inventario_jogador) ? inventario_jogador->ObterItemNaMao() : nullptr;
 
-	// A interação alterna o estado: abre (validando a chave) ou fecha.
-	porta_proxima->Interagir(item_na_mao);
+	// Envia a mesma interação e o mesmo item (chave) para todas as portas do Trigger.
+	for (int32 indice = portas_proximas.Num() - 1; indice >= 0; --indice)
+	{
+		APorta* porta = portas_proximas[indice];
+		if (!IsValid(porta))
+		{
+			portas_proximas.RemoveAt(indice);
+			continue;
+		}
+
+		porta->Interagir(item_na_mao);
+	}
 }
