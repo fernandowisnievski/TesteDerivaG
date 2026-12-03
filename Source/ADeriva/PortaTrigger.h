@@ -1,4 +1,4 @@
-// Área de proximidade que disponibiliza uma porta para interação.
+// Área de proximidade que disponibiliza várias portas para interação.
 #pragma once
 
 #include "CoreMinimal.h"
@@ -7,7 +7,6 @@
 
 class APorta;
 class UBoxComponent;
-class UStaticMeshComponent;
 
 UCLASS()
 class ADERIVA_API APortaTrigger : public AActor
@@ -18,9 +17,9 @@ protected:
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Trigger")
 	UBoxComponent* trigger_box;
 
-	// Selecione no Details a instância de APorta correspondente.
-	UPROPERTY(EditInstanceOnly, BlueprintReadWrite, Category = "Porta")
-	APorta* porta;
+	// Adicione aqui todas as portas que este Trigger deve controlar.
+	UPROPERTY(EditInstanceOnly, BlueprintReadWrite, Category = "Portas")
+	TArray<APorta*> portas;
 
 	virtual void BeginPlay() override;
 
