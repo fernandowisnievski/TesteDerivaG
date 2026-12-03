@@ -42,9 +42,9 @@ protected:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "HUD")
 	UTelaMorte* morte;
 
-	// Porta atualmente dentro da área de interação do jogador.
+	// Portas disponibilizadas pelos Triggers que o jogador está sobrepondo.
 	UPROPERTY()
-	APorta* porta_proxima;
+	TArray<APorta*> portas_proximas;
 
 public:
 	AMeuPlayerController();
@@ -77,10 +77,10 @@ public:
 	void AtualizarObjetivo(const FText& novo_objetivo);
 
 	UFUNCTION(BlueprintCallable, Category = "Porta")
-	void DefinirPortaProxima(APorta* nova_porta);
+	void AdicionarPortasProximas(const TArray<APorta*>& novas_portas);
 
 	UFUNCTION(BlueprintCallable, Category = "Porta")
-	void LimparPortaProxima(APorta* porta_a_limpar);
+	void RemoverPortasProximas(const TArray<APorta*>& portas_a_remover);
 
 	UFUNCTION(BlueprintCallable, Category = "Porta")
 	void InteragirComPorta();
