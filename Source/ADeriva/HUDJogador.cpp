@@ -52,9 +52,6 @@ void UHUDJogador::CriarHUDNativo() {
 		}
 		texto_objetivo->SetText(objetivo);
 		texto_objetivo->SetJustification(ETextJustify::Center);
-		FSlateFontInfo fonte_objetivo = texto_objetivo->GetFont();
-		fonte_objetivo.Size = 18;
-		texto_objetivo->SetFont(fonte_objetivo);
 		texto_objetivo->SetColorAndOpacity(FSlateColor(FLinearColor::White));
 	}
 
@@ -70,9 +67,6 @@ void UHUDJogador::CriarHUDNativo() {
 		}
 		texto_item_na_mao->SetText(FText::FromString(TEXT("Mão vazia")));
 		texto_item_na_mao->SetJustification(ETextJustify::Center);
-		FSlateFontInfo fonte_item = texto_item_na_mao->GetFont();
-		fonte_item.Size = 20;
-		texto_item_na_mao->SetFont(fonte_item);
 		texto_item_na_mao->SetColorAndOpacity(FSlateColor(FLinearColor::White));
 	}
 }
