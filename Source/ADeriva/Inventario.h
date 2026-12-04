@@ -34,6 +34,9 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Inventário")
 	AItem *ObterItemNaMao() const;
 
+	UFUNCTION(BlueprintPure, Category = "Inventário")
+	bool PossuiItem(const AItem *item) const;
+
 	const TArray<AItem *> &ObterItens() const;
 
 	template <typename TipoObjeto>
