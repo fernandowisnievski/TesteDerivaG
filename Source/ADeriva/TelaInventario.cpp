@@ -14,8 +14,7 @@
 #include "Components/TextBlock.h"
 #include "Components/VerticalBox.h"
 #include "Components/VerticalBoxSlot.h"
-#include "Components/UniformGridPanel.h"
-#include "Components/UniformGridSlot.h"
+#include "Components/WrapBox.h"
 #include "Engine/TextureRenderTarget2D.h"
 #include "Engine/World.h"
 #include "Inventario.h"
@@ -24,7 +23,7 @@
 #include "Jogador.h"
 #include "Pilha.h"
 #include "VisualizadorItemInventario.h"
-#include "documento.h"
+#include "Documento.h"
 
 UTelaInventario::UTelaInventario(const FObjectInitializer &object_initializer)
 	: Super(object_initializer) {
@@ -115,7 +114,8 @@ void UTelaInventario::CriarInterfaceNativa() {
 
 	UScrollBox *rolagem = WidgetTree->ConstructWidget<UScrollBox>(UScrollBox::StaticClass(), TEXT("RolagemItens"));
 	conteudo_lista->AddChildToVerticalBox(rolagem);
-	lista_itens = WidgetTree->ConstructWidget<UUniformGridPanel>(UUniformGridPanel::StaticClass(), TEXT("ListaItens"));
+	lista_itens = WidgetTree->ConstructWidget<UWrapBox>(UWrapBox::StaticClass(), TEXT("ListaItens"));
+	lista_itens->SetInnerSlotPadding(FVector2D(6.0f, 6.0f));
 	rolagem->AddChild(lista_itens);
 
 	painel_detalhes = WidgetTree->ConstructWidget<UBorder>(UBorder::StaticClass(), TEXT("PainelDetalhes"));
@@ -214,7 +214,6 @@ void UTelaInventario::AbrirInventario(UInventario *inventario_atual) {
 	if (texto_lista_vazia)
 		texto_lista_vazia->SetVisibility(itens_atuais.Num() == 0 ? ESlateVisibility::Visible : ESlateVisibility::Collapsed);
 
-	int32 indice_item = 0;
 	for (AItem *item : itens_atuais) {
 		if (!IsValid(item) || !lista_itens)
 			continue;
@@ -223,8 +222,7 @@ void UTelaInventario::AbrirInventario(UInventario *inventario_atual) {
 		if (!entrada)
 			continue;
 		entrada->Configurar(item, this);
-		lista_itens->AddChildToUniformGrid(entrada, indice_item / 3, indice_item % 3);
-		++indice_item;
+		lista_itens->AddChildToWrapBox(entrada);
 	}
 
 	AtualizarDetalhes();

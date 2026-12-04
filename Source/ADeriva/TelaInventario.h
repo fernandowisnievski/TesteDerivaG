@@ -16,7 +16,7 @@ class UImage;
 class UTextureRenderTarget2D;
 class UTextBlock;
 class UVerticalBox;
-class UUniformGridPanel;
+class UWrapBox;
 
 UCLASS()
 class ADERIVA_API UTelaInventario : public UUserWidget {
@@ -33,7 +33,7 @@ protected:
 	AItem *item_selecionado = nullptr;
 
 	UPROPERTY(Transient)
-	UUniformGridPanel *lista_itens = nullptr;
+	UWrapBox *lista_itens = nullptr;
 
 	UPROPERTY(Transient)
 	UTextBlock *texto_nome_item = nullptr;
