@@ -4,7 +4,6 @@
 #include "Components/Button.h"
 #include "Components/Image.h"
 #include "Components/SizeBox.h"
-#include "Components/TextBlock.h"
 #include "Components/VerticalBox.h"
 #include "Components/VerticalBoxSlot.h"
 #include "Engine/TextureRenderTarget2D.h"
@@ -38,25 +37,21 @@ void UItemInventarioEntrada::Configurar(AItem *item_atual, UTelaInventario *tela
 
 	UVerticalBox *conteudo = WidgetTree->ConstructWidget<UVerticalBox>(UVerticalBox::StaticClass(), TEXT("ConteudoItem"));
 	UImage *imagem = WidgetTree->ConstructWidget<UImage>(UImage::StaticClass(), TEXT("ImagemItem"));
-	UTextBlock *nome = WidgetTree->ConstructWidget<UTextBlock>(UTextBlock::StaticClass(), TEXT("NomeItem"));
-	nome->SetText(item->ObterNomeItem());
-	nome->SetColorAndOpacity(FSlateColor(FLinearColor(0.90f, 0.88f, 0.80f, 1.0f)));
-	nome->SetJustification(ETextJustify::Center);
-	nome->SetAutoWrapText(true);
 
 	USizeBox *tamanho_imagem = WidgetTree->ConstructWidget<USizeBox>(USizeBox::StaticClass(), TEXT("TamanhoImagemItem"));
 	tamanho_imagem->SetWidthOverride(58.0f);
 	tamanho_imagem->SetHeightOverride(58.0f);
 	tamanho_imagem->SetContent(imagem);
 	UVerticalBoxSlot *slot_imagem = conteudo->AddChildToVerticalBox(tamanho_imagem);
-	if (slot_imagem)
+	if (slot_imagem) {
 		slot_imagem->SetHorizontalAlignment(HAlign_Center);
-
-	conteudo->AddChildToVerticalBox(nome);
+		slot_imagem->SetVerticalAlignment(VAlign_Center);
+	}
 	USizeBox *tamanho = WidgetTree->ConstructWidget<USizeBox>(USizeBox::StaticClass(), TEXT("TamanhoEntrada"));
 	tamanho->SetWidthOverride(84.0f);
 	tamanho->SetHeightOverride(84.0f);
 	tamanho->SetContent(conteudo);
+	conteudo->SetRenderTransformPivot(FVector2D(0.5f, 0.5f));
 	botao->SetContent(tamanho);
 
 	UStaticMeshComponent *malha = item->ObterMalhaItem();
