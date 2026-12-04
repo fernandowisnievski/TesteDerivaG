@@ -3,6 +3,7 @@
 #include "HUDJogador.h"
 #include "Inventario.h"
 #include "Item.h"
+#include "Documento.h"
 #include "Jogador.h"
 #include "MenuPausa.h"
 #include "MeuGameInstance.h"
@@ -66,7 +67,7 @@ void AMeuPlayerController::AtualizarDicaInteracao()
 		const float escala_viewport = UWidgetLayoutLibrary::GetViewportScale(this);
 		const FVector2D posicao_item = (tamanho_viewport / FMath::Max(escala_viewport, 0.01f)) * 0.5f
 			+ FVector2D(0.0f, 42.0f);
-		hub->AtualizarInteracao(FText::FromString(TEXT("Pegar [E]")), posicao_item, true);
+		hub->AtualizarInteracao(FText::FromString(Cast<ADocumento>(item_no_cenario) ? TEXT("Ler [E]") : TEXT("Pegar [E]")), posicao_item, true);
 		return;
 	}
 	APorta* porta = atingiu ? Cast<APorta>(resultado.GetActor()) : nullptr;
@@ -85,13 +86,8 @@ void AMeuPlayerController::AtualizarDicaInteracao()
 			: FText::FromString(TEXT("Trancada"));
 	} else dica = FText::FromString(TEXT("Abrir [E]"));
 	FVector2D posicao_tela;
-	FVector centro_trigger = porta->GetActorLocation();
-	if (const FVector* centro_registrado = centros_trigger_portas.Find(porta))
-		centro_trigger = *centro_registrado;
-	const FVector posicao_mundo = centro_trigger + FVector(0.0f, 0.0f, 25.0f);
+	const FVector posicao_mundo = porta->ObterCentroVisual();
 	if (ProjectWorldLocationToScreen(posicao_mundo, posicao_tela, true)) {
-		// Desloca a dica um pouco para a direita para aproximá-la do centro visual da tela.
-		posicao_tela.X += 45.0f;
 		hub->AtualizarInteracao(dica, posicao_tela, true);
 	}
 	else hub->AtualizarInteracao(FText::GetEmpty(), FVector2D::ZeroVector, false);
@@ -230,6 +226,10 @@ void AMeuPlayerController::InteragirComPorta()
 	parametros.AddIgnoredActor(this);
 	parametros.AddIgnoredActor(jogador);
 	if (GetWorld()->LineTraceSingleByChannel(resultado, origem, fim, ECC_Visibility, parametros)) {
+		if (ADocumento* documento_no_cenario = Cast<ADocumento>(resultado.GetActor())) {
+			inventario_jogador->AdicionarDocumento(documento_no_cenario);
+			return;
+		}
 		if (AItem* item_no_cenario = Cast<AItem>(resultado.GetActor())) {
 			inventario_jogador->AdicionarItem(item_no_cenario);
 			return;

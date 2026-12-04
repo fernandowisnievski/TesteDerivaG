@@ -41,6 +41,7 @@ public:
 	UFUNCTION(BlueprintPure, Category = "Porta") bool PodeDestrancarComInventario(const UInventario* inventario_jogador) const;
 	UFUNCTION(BlueprintPure, Category = "Porta") bool Destrancada() const;
 	UFUNCTION(BlueprintPure, Category = "Porta") bool EstaAberta() const;
+	UFUNCTION(BlueprintPure, Category = "Porta") FVector ObterCentroVisual() const;
 	UFUNCTION(BlueprintPure, Category = "Porta") bool PrecisaDeChave() const { return bTrancada; }
 	virtual void OnConstruction(const FTransform& Transform) override;
 	virtual void BeginPlay() override;

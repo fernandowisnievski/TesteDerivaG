@@ -3,6 +3,8 @@
 #include "CoreMinimal.h"
 #include "Components/ActorComponent.h"
 #include "Item.h"
+
+class ADocumento;
 #include "Inventario.generated.h"
 
 UCLASS(ClassGroup = (Custom), meta = (BlueprintSpawnableComponent))
@@ -15,12 +17,19 @@ protected:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Inventário")
 	TArray<AItem *> itens;
 
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Inventário|Documentos")
+	TArray<ADocumento *> documentos;
+
 public:
 	UInventario();
 	virtual void BeginPlay() override;
 
 	UFUNCTION(BlueprintCallable, Category = "Inventário")
 	void AdicionarItem(AItem *item);
+
+	UFUNCTION(BlueprintCallable, Category = "Inventário|Documentos") void AdicionarDocumento(ADocumento *documento);
+	UFUNCTION(BlueprintPure, Category = "Inventário|Documentos") const TArray<ADocumento *> &ObterDocumentos() const;
+	UFUNCTION(BlueprintPure, Category = "Inventário|Documentos") bool PossuiDocumento(const ADocumento *documento) const;
 
 	UFUNCTION(BlueprintCallable, Category = "Inventário")
 	void TrocarItemMao(AItem *item);

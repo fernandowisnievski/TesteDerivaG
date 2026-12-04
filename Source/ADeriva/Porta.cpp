@@ -88,6 +88,7 @@ void APorta::Tick(float DeltaTime) {
 		bPortaAberta = bDestinoAberto; bEmMovimento = false;
 	}
 }
+FVector APorta::ObterCentroVisual() const { return mesh ? mesh->Bounds.Origin : GetActorLocation(); }
 bool APorta::Destrancada() const { return !bTrancada; }
 bool APorta::EstaAberta() const { return bPortaAberta; }
 void APorta::BeginPlay() {

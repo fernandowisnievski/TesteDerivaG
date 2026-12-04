@@ -4,6 +4,7 @@
 #include "Blueprint/WidgetTree.h"
 #include "Components/Border.h"
 #include "Components/Button.h"
+#include "Components/HorizontalBox.h"
 #include "Components/CanvasPanel.h"
 #include "Components/CanvasPanelSlot.h"
 #include "Components/HorizontalBox.h"
@@ -102,10 +103,27 @@ void UTelaInventario::CriarInterfaceNativa() {
 	UVerticalBox *conteudo_lista = WidgetTree->ConstructWidget<UVerticalBox>(UVerticalBox::StaticClass(), TEXT("ConteudoLista"));
 	painel_lista->SetContent(conteudo_lista);
 
-	UTextBlock *titulo_lista = WidgetTree->ConstructWidget<UTextBlock>(UTextBlock::StaticClass(), TEXT("TituloLista"));
+	titulo_lista = WidgetTree->ConstructWidget<UTextBlock>(UTextBlock::StaticClass(), TEXT("TituloLista"));
 	titulo_lista->SetText(FText::FromString(TEXT("ITENS COLETADOS")));
 	titulo_lista->SetColorAndOpacity(FSlateColor(FLinearColor(0.82f, 0.85f, 0.82f, 1.0f)));
 	conteudo_lista->AddChildToVerticalBox(titulo_lista);
+
+	UHorizontalBox *abas = WidgetTree->ConstructWidget<UHorizontalBox>(UHorizontalBox::StaticClass(), TEXT("AbasInventario"));
+	conteudo_lista->AddChildToVerticalBox(abas);
+	botao_aba_itens = WidgetTree->ConstructWidget<UButton>(UButton::StaticClass(), TEXT("AbaItens"));
+	botao_aba_documentos = WidgetTree->ConstructWidget<UButton>(UButton::StaticClass(), TEXT("AbaDocumentos"));
+	UTextBlock *texto_aba_itens = WidgetTree->ConstructWidget<UTextBlock>(UTextBlock::StaticClass(), TEXT("TextoAbaItens"));
+	UTextBlock *texto_aba_documentos = WidgetTree->ConstructWidget<UTextBlock>(UTextBlock::StaticClass(), TEXT("TextoAbaDocumentos"));
+	texto_aba_itens->SetText(FText::FromString(TEXT("ITENS")));
+	texto_aba_documentos->SetText(FText::FromString(TEXT("DOCUMENTOS")));
+	texto_aba_itens->SetJustification(ETextJustify::Center);
+	texto_aba_documentos->SetJustification(ETextJustify::Center);
+	botao_aba_itens->SetContent(texto_aba_itens);
+	botao_aba_documentos->SetContent(texto_aba_documentos);
+	botao_aba_itens->OnClicked.AddLambda([this]() { SelecionarAba(false); });
+	botao_aba_documentos->OnClicked.AddLambda([this]() { SelecionarAba(true); });
+	abas->AddChildToHorizontalBox(botao_aba_itens);
+	abas->AddChildToHorizontalBox(botao_aba_documentos);
 
 	texto_lista_vazia = WidgetTree->ConstructWidget<UTextBlock>(UTextBlock::StaticClass(), TEXT("ListaVazia"));
 	texto_lista_vazia->SetText(FText::FromString(TEXT("Nenhum item coletado.")));
@@ -159,6 +177,15 @@ void UTelaInventario::CriarInterfaceNativa() {
 		slot_previa->SetPadding(FMargin(0.0f, 12.0f, 0.0f, 16.0f));
 	}
 
+	USizeBox *moldura_imagem_documento = WidgetTree->ConstructWidget<USizeBox>(USizeBox::StaticClass(), TEXT("MolduraImagemDocumento"));
+	moldura_imagem_documento->SetWidthOverride(320.0f);
+	moldura_imagem_documento->SetHeightOverride(220.0f);
+	imagem_documento = WidgetTree->ConstructWidget<UImage>(UImage::StaticClass(), TEXT("ImagemDocumento"));
+	moldura_imagem_documento->SetContent(imagem_documento);
+	UVerticalBoxSlot *slot_imagem_documento = conteudo_detalhes->AddChildToVerticalBox(moldura_imagem_documento);
+	if (slot_imagem_documento) slot_imagem_documento->SetHorizontalAlignment(HAlign_Center);
+	imagem_documento->SetVisibility(ESlateVisibility::Collapsed);
+
 	texto_nome_item = WidgetTree->ConstructWidget<UTextBlock>(UTextBlock::StaticClass(), TEXT("NomeItemSelecionado"));
 	texto_nome_item->SetText(FText::FromString(TEXT("Nenhum item selecionado")));
 	texto_nome_item->SetColorAndOpacity(FSlateColor(FLinearColor(0.94f, 0.84f, 0.62f, 1.0f)));
@@ -197,35 +224,67 @@ void UTelaInventario::AbrirInventario(UInventario *inventario_atual) {
 	inventario = inventario_atual;
 	documento_aberto = nullptr;
 	item_selecionado = nullptr;
+	documento_selecionado = nullptr;
+	SelecionarAba(false);
+}
 
-	if (lista_itens)
-		lista_itens->ClearChildren();
+void UTelaInventario::SelecionarAba(bool documentos_ativos) {
+	bAbaDocumentos = documentos_ativos;
+	item_selecionado = nullptr;
+	documento_selecionado = nullptr;
+	AtualizarListaAtual();
+	AtualizarDetalhes();
+}
 
+void UTelaInventario::AtualizarListaAtual() {
+	if (!lista_itens) return;
+	lista_itens->ClearChildren();
 	if (!IsValid(inventario)) {
 		if (texto_lista_vazia) {
 			texto_lista_vazia->SetText(FText::FromString(TEXT("Inventário indisponível.")));
 			texto_lista_vazia->SetVisibility(ESlateVisibility::Visible);
 		}
-		AtualizarDetalhes();
 		return;
 	}
 
-	const TArray<AItem *> itens_atuais = inventario->ObterItens();
-	if (texto_lista_vazia)
-		texto_lista_vazia->SetVisibility(itens_atuais.Num() == 0 ? ESlateVisibility::Visible : ESlateVisibility::Collapsed);
+	if (titulo_lista)
+		titulo_lista->SetText(FText::FromString(bAbaDocumentos ? TEXT("DOCUMENTOS ENCONTRADOS") : TEXT("ITENS COLETADOS")));
+	if (botao_aba_itens)
+		botao_aba_itens->SetBackgroundColor(bAbaDocumentos ? FLinearColor(0.10f, 0.12f, 0.13f, 1.0f) : FLinearColor(0.24f, 0.31f, 0.25f, 1.0f));
+	if (botao_aba_documentos)
+		botao_aba_documentos->SetBackgroundColor(bAbaDocumentos ? FLinearColor(0.24f, 0.31f, 0.25f, 1.0f) : FLinearColor(0.10f, 0.12f, 0.13f, 1.0f));
 
-	for (AItem *item : itens_atuais) {
-		if (!IsValid(item) || !lista_itens)
-			continue;
-
-		UItemInventarioEntrada *entrada = CreateWidget<UItemInventarioEntrada>(GetOwningPlayer(), UItemInventarioEntrada::StaticClass());
-		if (!entrada)
-			continue;
-		entrada->Configurar(item, this);
-		lista_itens->AddChildToWrapBox(entrada);
+	if (!bAbaDocumentos) {
+		const TArray<AItem *> itens_atuais = inventario->ObterItens();
+		if (texto_lista_vazia) {
+			texto_lista_vazia->SetText(FText::FromString(TEXT("Nenhum item coletado.")));
+			texto_lista_vazia->SetVisibility(itens_atuais.Num() == 0 ? ESlateVisibility::Visible : ESlateVisibility::Collapsed);
+		}
+		for (AItem *item : itens_atuais) {
+			if (!IsValid(item)) continue;
+			UItemInventarioEntrada *entrada = CreateWidget<UItemInventarioEntrada>(GetOwningPlayer(), UItemInventarioEntrada::StaticClass());
+			if (!entrada) continue;
+			entrada->Configurar(item, this);
+			lista_itens->AddChildToWrapBox(entrada);
+		}
+	} else {
+		const TArray<ADocumento *> documentos_atuais = inventario->ObterDocumentos();
+		if (texto_lista_vazia) {
+			texto_lista_vazia->SetText(FText::FromString(TEXT("Nenhum documento encontrado.")));
+			texto_lista_vazia->SetVisibility(documentos_atuais.Num() == 0 ? ESlateVisibility::Visible : ESlateVisibility::Collapsed);
+		}
+		for (ADocumento *documento : documentos_atuais) {
+			if (!IsValid(documento)) continue;
+			UButton *botao_documento = WidgetTree->ConstructWidget<UButton>(UButton::StaticClass());
+			UTextBlock *texto_documento = WidgetTree->ConstructWidget<UTextBlock>(UTextBlock::StaticClass());
+			texto_documento->SetText(documento->ObterTitulo());
+			texto_documento->SetColorAndOpacity(FSlateColor(FLinearColor(0.88f, 0.86f, 0.78f, 1.0f)));
+			botao_documento->SetContent(texto_documento);
+			botao_documento->SetBackgroundColor(FLinearColor(0.12f, 0.15f, 0.17f, 1.0f));
+			botao_documento->OnClicked.AddLambda([this, documento]() { SelecionarDocumento(documento); });
+			lista_itens->AddChildToWrapBox(botao_documento);
+		}
 	}
-
-	AtualizarDetalhes();
 }
 
 void UTelaInventario::FecharInventario() {
@@ -255,9 +314,16 @@ TArray<AItem *> UTelaInventario::ObterItens() const {
 }
 
 void UTelaInventario::SelecionarItem(AItem *item) {
-	if (!IsValid(item) || !IsValid(inventario) || !inventario->PossuiItem(item))
-		return;
+	if (!IsValid(item) || !IsValid(inventario) || !inventario->PossuiItem(item)) return;
 	item_selecionado = item;
+	documento_selecionado = nullptr;
+	AtualizarDetalhes();
+}
+
+void UTelaInventario::SelecionarDocumento(ADocumento *documento) {
+	if (!IsValid(documento) || !IsValid(inventario) || !inventario->PossuiDocumento(documento)) return;
+	documento_selecionado = documento;
+	item_selecionado = nullptr;
 	AtualizarDetalhes();
 }
 
@@ -293,7 +359,9 @@ void UTelaInventario::AtualizarDetalhes() {
 	if (!texto_nome_item || !texto_descricao_item || !texto_estado_item || !botao_equipar || !texto_botao_equipar)
 		return;
 
-	const bool mostrar_detalhes = IsValid(item_selecionado) && IsValid(inventario);
+	const bool mostrando_documento = IsValid(documento_selecionado) && IsValid(inventario);
+	const bool mostrando_item = IsValid(item_selecionado) && IsValid(inventario);
+	const bool mostrar_detalhes = mostrando_documento || mostrando_item;
 	if (painel_detalhes)
 		painel_detalhes->SetVisibility(mostrar_detalhes ? ESlateVisibility::Visible : ESlateVisibility::Collapsed);
 	if (botao_equipar)
@@ -310,6 +378,7 @@ void UTelaInventario::AtualizarDetalhes() {
 	}
 
 	if (!mostrar_detalhes) {
+		if (imagem_documento) imagem_documento->SetVisibility(ESlateVisibility::Collapsed);
 		AtualizarPrevia3D(nullptr);
 		texto_nome_item->SetText(FText::FromString(TEXT("Nenhum item selecionado")));
 		texto_descricao_item->SetText(FText::FromString(TEXT("Selecione um item na lista para ver sua descrição.")));
@@ -319,6 +388,23 @@ void UTelaInventario::AtualizarDetalhes() {
 		return;
 	}
 
+	if (mostrando_documento) {
+		AtualizarPrevia3D(nullptr);
+		if (imagem_previa_item) imagem_previa_item->SetVisibility(ESlateVisibility::Collapsed);
+		texto_nome_item->SetText(documento_selecionado->ObterTitulo());
+		texto_descricao_item->SetText(documento_selecionado->ObterTexto());
+		texto_estado_item->SetText(FText::FromString(TEXT("Documento encontrado")));
+		if (imagem_documento) {
+			if (documento_selecionado->ObterImagem()) {
+				imagem_documento->SetBrushFromTexture(documento_selecionado->ObterImagem());
+				imagem_documento->SetVisibility(ESlateVisibility::Visible);
+			} else imagem_documento->SetVisibility(ESlateVisibility::Collapsed);
+		}
+		botao_equipar->SetVisibility(ESlateVisibility::Collapsed);
+		return;
+	}
+	if (imagem_documento) imagem_documento->SetVisibility(ESlateVisibility::Collapsed);
+	if (imagem_previa_item) imagem_previa_item->SetVisibility(ESlateVisibility::Visible);
 	AtualizarPrevia3D(item_selecionado);
 	texto_nome_item->SetText(item_selecionado->ObterNomeItem());
 	const FText descricao = item_selecionado->ObterDescricaoItem();
@@ -326,6 +412,7 @@ void UTelaInventario::AtualizarDetalhes() {
 		? FText::FromString(TEXT("Nenhuma descrição disponível para este item."))
 		: descricao);
 
+	botao_equipar->SetVisibility(ESlateVisibility::Visible);
 	const bool esta_na_mao = inventario->ObterItemNaMao() == item_selecionado;
 	if (Cast<APilha>(item_selecionado)) {
 		AJogador *jogador = Cast<AJogador>(GetOwningPlayer() ? GetOwningPlayer()->GetPawn() : nullptr);

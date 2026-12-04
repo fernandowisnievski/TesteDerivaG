@@ -1,4 +1,5 @@
 #include "Inventario.h"
+#include "Documento.h"
 #include "Components/SceneComponent.h"
 #include "Jogador.h"
 #include "MeuPlayerControl.h"
@@ -9,6 +10,7 @@ UInventario::UInventario() {
 void UInventario::BeginPlay() {
 	Super::BeginPlay();
 	itens.RemoveAll([](AItem *item) { return !IsValid(item); });
+	documentos.RemoveAll([](ADocumento *documento) { return !IsValid(documento); });
 	if (!itens.Contains(item_na_mao)) item_na_mao = nullptr;
 }
 void UInventario::AdicionarItem(AItem *item) {
@@ -18,6 +20,17 @@ void UInventario::AdicionarItem(AItem *item) {
 	item->AttachToComponent(dono->GetRootComponent(), FAttachmentTransformRules::KeepWorldTransform);
 	if (!IsValid(item_na_mao) && item->PodeEquiparNaMao()) TrocarItemMao(item);
 }
+void UInventario::AdicionarDocumento(ADocumento *documento) {
+	AActor *dono = GetOwner();
+	if (!IsValid(documento) || !IsValid(dono) || !dono->GetRootComponent() || documentos.Contains(documento)) return;
+	documentos.Add(documento);
+	documento->SetOwner(dono);
+	documento->SetActorEnableCollision(false);
+	documento->SetActorHiddenInGame(true);
+	documento->AttachToComponent(dono->GetRootComponent(), FAttachmentTransformRules::KeepWorldTransform);
+}
+const TArray<ADocumento *> &UInventario::ObterDocumentos() const { return documentos; }
+bool UInventario::PossuiDocumento(const ADocumento *documento) const { return IsValid(documento) && documentos.Contains(const_cast<ADocumento *>(documento)); }
 void UInventario::TrocarItemMao(AItem *item) {
 	AJogador *jogador = Cast<AJogador>(GetOwner());
 	if (!IsValid(item) || !itens.Contains(item) || !item->PodeEquiparNaMao() || !IsValid(jogador)) return;

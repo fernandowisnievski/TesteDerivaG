@@ -11,6 +11,7 @@ ADocumento::ADocumento() {
 	mesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("DocumentoMesh"));
 	RootComponent = mesh;
 	interface_aberta = nullptr;
+	bPodeEquiparNaMao = false;
 }
 
 void ADocumento::UsarItem(AJogador *jogador, AActor *ator) {
