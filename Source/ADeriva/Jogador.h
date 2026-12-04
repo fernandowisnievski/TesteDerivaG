@@ -5,6 +5,7 @@
 #include "Jogador.generated.h"
 
 class UInventario;
+class USceneComponent;
 
 UCLASS()
 class ADERIVA_API AJogador : public ACharacter {
@@ -16,6 +17,10 @@ protected:
 	float vida_maxima;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Jogador")
 	UInventario *inventario;
+
+	UPROPERTY(EditDefaultsOnly, BlueprintReadWrite, Category = "Inventário|Apresentação")
+	FName socket_mao_item = TEXT("ItemSocket");
+
 public:
 	AJogador();
 	UFUNCTION(BlueprintCallable, Category = "Jogador")
@@ -32,4 +37,8 @@ public:
 	UInventario *ObterInventario() const;
 	UFUNCTION(BlueprintCallable, Category = "Jogador")
 	float ObterVidaMaxima() const;
+
+	UFUNCTION(BlueprintCallable, Category = "Inventário|Apresentação")
+	USceneComponent *ObterPontoAnexacaoItem() const;
+	FName ObterSocketMaoItem() const { return socket_mao_item; }
 };
