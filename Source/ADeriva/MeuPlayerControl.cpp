@@ -59,6 +59,12 @@ void AMeuPlayerController::AtualizarDicaInteracao()
 	if (APawn* jogador = GetPawn()) parametros.AddIgnoredActor(jogador);
 	const bool atingiu = GetWorld() && GetWorld()->LineTraceSingleByChannel(resultado, origem, fim, ECC_Visibility, parametros);
 	AItem* item_no_cenario = atingiu ? Cast<AItem>(resultado.GetActor()) : nullptr;
+	if (ADocumento* documento = Cast<ADocumento>(item_no_cenario)) {
+		if (!documento->PodeSerColetado()) {
+			hub->AtualizarInteracao(FText::GetEmpty(), FVector2D::ZeroVector, false);
+			return;
+		}
+	}
 	if (IsValid(item_no_cenario)) {
 		hub->AtualizarMira(true, true);
 		// Como o jogador está mirando pelo centro da tela, fixa a dica abaixo da mira.
@@ -227,7 +233,8 @@ void AMeuPlayerController::InteragirComPorta()
 	parametros.AddIgnoredActor(jogador);
 	if (GetWorld()->LineTraceSingleByChannel(resultado, origem, fim, ECC_Visibility, parametros)) {
 		if (ADocumento* documento_no_cenario = Cast<ADocumento>(resultado.GetActor())) {
-			inventario_jogador->AdicionarDocumento(documento_no_cenario);
+			if (documento_no_cenario->PodeSerColetado())
+				inventario_jogador->AdicionarDocumento(documento_no_cenario);
 			return;
 		}
 		if (AItem* item_no_cenario = Cast<AItem>(resultado.GetActor())) {
