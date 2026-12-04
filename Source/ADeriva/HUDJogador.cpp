@@ -73,12 +73,26 @@ void UHUDJogador::CriarHUDNativo() {
 		if (slot_item) {
 			slot_item->SetAnchors(FAnchors(0.5f, 1.0f, 0.5f, 1.0f));
 			slot_item->SetAlignment(FVector2D(0.5f, 1.0f));
-			slot_item->SetPosition(FVector2D(0.0f, -72.0f));
-			slot_item->SetSize(FVector2D(360.0f, 32.0f));
+			slot_item->SetPosition(FVector2D(0.0f, -92.0f));
+			slot_item->SetSize(FVector2D(420.0f, 28.0f));
 		}
 		texto_item_na_mao->SetJustification(ETextJustify::Center);
 		texto_item_na_mao->SetColorAndOpacity(FSlateColor(FLinearColor(0.88f, 0.88f, 0.82f, 1.0f)));
 		texto_item_na_mao->SetVisibility(ESlateVisibility::Collapsed);
+	}
+
+	texto_descricao_item = WidgetTree->ConstructWidget<UTextBlock>(UTextBlock::StaticClass(), TEXT("TextoDescricaoItem"));
+	if (texto_descricao_item) {
+		UCanvasPanelSlot *slot_descricao = canvas->AddChildToCanvas(texto_descricao_item);
+		if (slot_descricao) {
+			slot_descricao->SetAnchors(FAnchors(0.5f, 1.0f, 0.5f, 1.0f));
+			slot_descricao->SetAlignment(FVector2D(0.5f, 1.0f));
+			slot_descricao->SetPosition(FVector2D(0.0f, -66.0f));
+			slot_descricao->SetSize(FVector2D(520.0f, 24.0f));
+		}
+		texto_descricao_item->SetJustification(ETextJustify::Center);
+		texto_descricao_item->SetColorAndOpacity(FSlateColor(FLinearColor(0.72f, 0.72f, 0.68f, 1.0f)));
+		texto_descricao_item->SetVisibility(ESlateVisibility::Collapsed);
 	}
 
 	texto_interacao = WidgetTree->ConstructWidget<UTextBlock>(UTextBlock::StaticClass(), TEXT("TextoInteracao"));
@@ -114,10 +128,12 @@ void UHUDJogador::AtualizarAtalhos(const TArray<AItem *> &novos_atalhos) {
 void UHUDJogador::OcultarNomeItem() {
 	if (texto_item_na_mao)
 		texto_item_na_mao->SetVisibility(ESlateVisibility::Collapsed);
+	if (texto_descricao_item)
+		texto_descricao_item->SetVisibility(ESlateVisibility::Collapsed);
 }
 
 void UHUDJogador::AtualizarItemNaMao(AItem *item) {
-	if (!texto_item_na_mao) return;
+	if (!texto_item_na_mao || !texto_descricao_item) return;
 	if (GetWorld()) GetWorld()->GetTimerManager().ClearTimer(timer_nome_item);
 	if (!IsValid(item)) {
 		OcultarNomeItem();
@@ -125,6 +141,9 @@ void UHUDJogador::AtualizarItemNaMao(AItem *item) {
 	}
 	texto_item_na_mao->SetText(item->ObterNomeItem());
 	texto_item_na_mao->SetVisibility(ESlateVisibility::HitTestInvisible);
+	texto_descricao_item->SetText(item->ObterDescricaoItem());
+	texto_descricao_item->SetVisibility(item->ObterDescricaoItem().IsEmpty()
+		? ESlateVisibility::Collapsed : ESlateVisibility::HitTestInvisible);
 	if (GetWorld())
 		GetWorld()->GetTimerManager().SetTimer(timer_nome_item, this, &UHUDJogador::OcultarNomeItem, 2.0f, false);
 }

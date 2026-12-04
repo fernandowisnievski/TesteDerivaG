@@ -16,6 +16,7 @@ class ADERIVA_API UHUDJogador : public UUserWidget {
 protected:
 	UPROPERTY(Transient) UProgressBar *BarraVida = nullptr;
 	UPROPERTY(Transient) UTextBlock *texto_item_na_mao = nullptr;
+	UPROPERTY(Transient) UTextBlock *texto_descricao_item = nullptr;
 	UPROPERTY(Transient) UTextBlock *texto_interacao = nullptr;
 	UPROPERTY(Transient) TArray<UBorder*> elementos_mira;
 	UPROPERTY(Transient) UCanvasPanelSlot *slot_interacao = nullptr;

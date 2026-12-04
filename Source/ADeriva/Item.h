@@ -17,6 +17,9 @@ protected:
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Item|Apresentação")
 	FText nome_item;
 
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Item|Apresentação", meta = (MultiLine = "true"))
+	FText descricao_item;
+
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Item|Apresentação")
 	FTransform transform_na_mao = FTransform::Identity;
 
@@ -29,6 +32,11 @@ public:
 	UFUNCTION(BlueprintPure, Category = "Item")
 	FText ObterNomeItem() const {
 		return nome_item.IsEmpty() ? GetClass()->GetDisplayNameText() : nome_item;
+	}
+
+	UFUNCTION(BlueprintPure, Category = "Item")
+	FText ObterDescricaoItem() const {
+		return descricao_item;
 	}
 
 	UFUNCTION(BlueprintPure, Category = "Item")
