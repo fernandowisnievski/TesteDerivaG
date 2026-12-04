@@ -1,7 +1,21 @@
-﻿// Essa é a classe de implementação do inventário.
+// Implementação da interface do inventário.
 #include "TelaInventario.h"
+
+#include "Blueprint/WidgetTree.h"
+#include "Components/Border.h"
+#include "Components/Button.h"
+#include "Components/CanvasPanel.h"
+#include "Components/CanvasPanelSlot.h"
+#include "Components/HorizontalBox.h"
+#include "Components/HorizontalBoxSlot.h"
+#include "Components/ScrollBox.h"
+#include "Components/TextBlock.h"
+#include "Components/VerticalBox.h"
+#include "Components/VerticalBoxSlot.h"
+#include "Inventario.h"
+#include "ItemInventarioEntrada.h"
+#include "MeuPlayerControl.h"
 #include "documento.h"
-#include "inventario.h"
 
 UTelaInventario::UTelaInventario(const FObjectInitializer &object_initializer)
 	: Super(object_initializer) {
@@ -9,14 +23,206 @@ UTelaInventario::UTelaInventario(const FObjectInitializer &object_initializer)
 	documento_aberto = nullptr;
 }
 
+void UTelaInventario::NativeOnInitialized() {
+	Super::NativeOnInitialized();
+	CriarInterfaceNativa();
+}
+
+void UTelaInventario::CriarInterfaceNativa() {
+	if (!WidgetTree || WidgetTree->RootWidget)
+		return;
+
+	UCanvasPanel *canvas = WidgetTree->ConstructWidget<UCanvasPanel>(UCanvasPanel::StaticClass(), TEXT("CanvasInventario"));
+	if (!canvas)
+		return;
+	WidgetTree->RootWidget = canvas;
+
+	UBorder *fundo = WidgetTree->ConstructWidget<UBorder>(UBorder::StaticClass(), TEXT("FundoEscuro"));
+	if (fundo) {
+		UCanvasPanelSlot *slot_fundo = canvas->AddChildToCanvas(fundo);
+		if (slot_fundo) {
+			slot_fundo->SetAnchors(FAnchors(0.0f, 0.0f, 1.0f, 1.0f));
+			slot_fundo->SetOffsets(FMargin(0.0f));
+		}
+		fundo->SetBrushColor(FLinearColor(0.015f, 0.022f, 0.028f, 0.88f));
+	}
+
+	UBorder *painel = WidgetTree->ConstructWidget<UBorder>(UBorder::StaticClass(), TEXT("PainelInventario"));
+	if (!painel)
+		return;
+	UCanvasPanelSlot *slot_painel = canvas->AddChildToCanvas(painel);
+	if (slot_painel) {
+		slot_painel->SetAnchors(FAnchors(0.5f, 0.5f, 0.5f, 0.5f));
+		slot_painel->SetAlignment(FVector2D(0.5f, 0.5f));
+		slot_painel->SetPosition(FVector2D::ZeroVector);
+		slot_painel->SetSize(FVector2D(900.0f, 570.0f));
+	}
+	painel->SetPadding(FMargin(26.0f));
+	painel->SetBrushColor(FLinearColor(0.055f, 0.075f, 0.085f, 0.98f));
+
+	UVerticalBox *conteudo = WidgetTree->ConstructWidget<UVerticalBox>(UVerticalBox::StaticClass(), TEXT("ConteudoInventario"));
+	painel->AddChild(conteudo);
+
+	UTextBlock *titulo = WidgetTree->ConstructWidget<UTextBlock>(UTextBlock::StaticClass(), TEXT("TituloInventario"));
+	titulo->SetText(FText::FromString(TEXT("INVENTÁRIO")));
+	titulo->SetColorAndOpacity(FSlateColor(FLinearColor(0.92f, 0.83f, 0.62f, 1.0f)));
+	titulo->SetJustification(ETextJustify::Center);
+	conteudo->AddChildToVerticalBox(titulo);
+
+	UTextBlock *subtitulo = WidgetTree->ConstructWidget<UTextBlock>(UTextBlock::StaticClass(), TEXT("SubtituloInventario"));
+	subtitulo->SetText(FText::FromString(TEXT("Selecione um item para consultar seus detalhes.")));
+	subtitulo->SetColorAndOpacity(FSlateColor(FLinearColor(0.63f, 0.68f, 0.68f, 1.0f)));
+	subtitulo->SetJustification(ETextJustify::Center);
+	conteudo->AddChildToVerticalBox(subtitulo);
+
+	UHorizontalBox *colunas = WidgetTree->ConstructWidget<UHorizontalBox>(UHorizontalBox::StaticClass(), TEXT("ColunasInventario"));
+	UVerticalBoxSlot *slot_colunas = conteudo->AddChildToVerticalBox(colunas);
+	if (slot_colunas) {
+		slot_colunas->SetSize(FSlateChildSize(ESlateSizeRule::Fill));
+		slot_colunas->SetPadding(FMargin(0.0f, 22.0f, 0.0f, 18.0f));
+	}
+
+	UBorder *painel_lista = WidgetTree->ConstructWidget<UBorder>(UBorder::StaticClass(), TEXT("PainelListaItens"));
+	painel_lista->SetPadding(FMargin(14.0f));
+	painel_lista->SetBrushColor(FLinearColor(0.085f, 0.105f, 0.115f, 1.0f));
+	UHorizontalBoxSlot *slot_lista = colunas->AddChildToHorizontalBox(painel_lista);
+	if (slot_lista) {
+		slot_lista->SetSize(FSlateChildSize(ESlateSizeRule::Fill));
+		slot_lista->SetPadding(FMargin(0.0f, 0.0f, 10.0f, 0.0f));
+	}
+
+	UVerticalBox *conteudo_lista = WidgetTree->ConstructWidget<UVerticalBox>(UVerticalBox::StaticClass(), TEXT("ConteudoLista"));
+	painel_lista->AddChild(conteudo_lista);
+
+	UTextBlock *titulo_lista = WidgetTree->ConstructWidget<UTextBlock>(UTextBlock::StaticClass(), TEXT("TituloLista"));
+	titulo_lista->SetText(FText::FromString(TEXT("ITENS COLETADOS")));
+	titulo_lista->SetColorAndOpacity(FSlateColor(FLinearColor(0.82f, 0.85f, 0.82f, 1.0f)));
+	conteudo_lista->AddChildToVerticalBox(titulo_lista);
+
+	texto_lista_vazia = WidgetTree->ConstructWidget<UTextBlock>(UTextBlock::StaticClass(), TEXT("ListaVazia"));
+	texto_lista_vazia->SetText(FText::FromString(TEXT("Nenhum item coletado.")));
+	texto_lista_vazia->SetColorAndOpacity(FSlateColor(FLinearColor(0.62f, 0.66f, 0.66f, 1.0f)));
+	conteudo_lista->AddChildToVerticalBox(texto_lista_vazia);
+
+	UScrollBox *rolagem = WidgetTree->ConstructWidget<UScrollBox>(UScrollBox::StaticClass(), TEXT("RolagemItens"));
+	conteudo_lista->AddChildToVerticalBox(rolagem);
+	lista_itens = WidgetTree->ConstructWidget<UVerticalBox>(UVerticalBox::StaticClass(), TEXT("ListaItens"));
+	rolagem->AddChild(lista_itens);
+
+	UBorder *painel_detalhes = WidgetTree->ConstructWidget<UBorder>(UBorder::StaticClass(), TEXT("PainelDetalhes"));
+	painel_detalhes->SetPadding(FMargin(22.0f));
+	painel_detalhes->SetBrushColor(FLinearColor(0.075f, 0.09f, 0.095f, 1.0f));
+	UHorizontalBoxSlot *slot_detalhes = colunas->AddChildToHorizontalBox(painel_detalhes);
+	if (slot_detalhes) {
+		slot_detalhes->SetSize(FSlateChildSize(ESlateSizeRule::Fill));
+		slot_detalhes->SetPadding(FMargin(10.0f, 0.0f, 0.0f, 0.0f));
+	}
+
+	UVerticalBox *conteudo_detalhes = WidgetTree->ConstructWidget<UVerticalBox>(UVerticalBox::StaticClass(), TEXT("ConteudoDetalhes"));
+	painel_detalhes->AddChild(conteudo_detalhes);
+
+	UTextBlock *rotulo_detalhes = WidgetTree->ConstructWidget<UTextBlock>(UTextBlock::StaticClass(), TEXT("RotuloDetalhes"));
+	rotulo_detalhes->SetText(FText::FromString(TEXT("DETALHES DO ITEM")));
+	rotulo_detalhes->SetColorAndOpacity(FSlateColor(FLinearColor(0.82f, 0.85f, 0.82f, 1.0f)));
+	conteudo_detalhes->AddChildToVerticalBox(rotulo_detalhes);
+
+	texto_nome_item = WidgetTree->ConstructWidget<UTextBlock>(UTextBlock::StaticClass(), TEXT("NomeItemSelecionado"));
+	texto_nome_item->SetText(FText::FromString(TEXT("Nenhum item selecionado")));
+	texto_nome_item->SetColorAndOpacity(FSlateColor(FLinearColor(0.94f, 0.84f, 0.62f, 1.0f)));
+	conteudo_detalhes->AddChildToVerticalBox(texto_nome_item);
+
+	texto_descricao_item = WidgetTree->ConstructWidget<UTextBlock>(UTextBlock::StaticClass(), TEXT("DescricaoItemSelecionado"));
+	texto_descricao_item->SetText(FText::FromString(TEXT("Selecione um item na lista para ver sua descrição.")));
+	texto_descricao_item->SetColorAndOpacity(FSlateColor(FLinearColor(0.78f, 0.81f, 0.79f, 1.0f)));
+	texto_descricao_item->SetAutoWrapText(true);
+	UVerticalBoxSlot *slot_descricao = conteudo_detalhes->AddChildToVerticalBox(texto_descricao_item);
+	if (slot_descricao)
+		slot_descricao->SetPadding(FMargin(0.0f, 14.0f, 0.0f, 14.0f));
+
+	texto_estado_item = WidgetTree->ConstructWidget<UTextBlock>(UTextBlock::StaticClass(), TEXT("EstadoItem"));
+	texto_estado_item->SetColorAndOpacity(FSlateColor(FLinearColor(0.62f, 0.72f, 0.65f, 1.0f)));
+	conteudo_detalhes->AddChildToVerticalBox(texto_estado_item);
+
+	UHorizontalBox *botoes = WidgetTree->ConstructWidget<UHorizontalBox>(UHorizontalBox::StaticClass(), TEXT("BotoesInventario"));
+	UVerticalBoxSlot *slot_botoes = conteudo->AddChildToVerticalBox(botoes);
+	if (slot_botoes)
+		slot_botoes->SetHorizontalAlignment(HAlign_Right);
+
+	botao_equipar = WidgetTree->ConstructWidget<UButton>(UButton::StaticClass(), TEXT("BotaoEquipar"));
+	botao_equipar->SetBackgroundColor(FLinearColor(0.24f, 0.31f, 0.25f, 1.0f));
+	botao_equipar->OnClicked.AddDynamic(this, &UTelaInventario::EquiparItemSelecionado);
+	UTextBlock *texto_equipar = WidgetTree->ConstructWidget<UTextBlock>(UTextBlock::StaticClass(), TEXT("TextoEquipar"));
+	texto_equipar->SetText(FText::FromString(TEXT("Equipar item")));
+	texto_equipar->SetColorAndOpacity(FSlateColor(FLinearColor::White));
+	texto_equipar->SetJustification(ETextJustify::Center);
+	botao_equipar->AddChild(texto_equipar);
+	botoes->AddChildToHorizontalBox(botao_equipar);
+
+	UButton *botao_fechar = WidgetTree->ConstructWidget<UButton>(UButton::StaticClass(), TEXT("BotaoFechar"));
+	botao_fechar->SetBackgroundColor(FLinearColor(0.25f, 0.13f, 0.12f, 1.0f));
+	botao_fechar->OnClicked.AddDynamic(this, &UTelaInventario::FecharPelaInterface);
+	UTextBlock *texto_fechar = WidgetTree->ConstructWidget<UTextBlock>(UTextBlock::StaticClass(), TEXT("TextoFechar"));
+	texto_fechar->SetText(FText::FromString(TEXT("Fechar")));
+	texto_fechar->SetColorAndOpacity(FSlateColor(FLinearColor::White));
+	texto_fechar->SetJustification(ETextJustify::Center);
+	botao_fechar->AddChild(texto_fechar);
+	UHorizontalBoxSlot *slot_fechar = botoes->AddChildToHorizontalBox(botao_fechar);
+	if (slot_fechar)
+		slot_fechar->SetPadding(FMargin(12.0f, 0.0f, 0.0f, 0.0f));
+}
+
 void UTelaInventario::AbrirInventario(UInventario *inventario_atual) {
 	inventario = inventario_atual;
 	documento_aberto = nullptr;
+	item_selecionado = nullptr;
+
+	if (lista_itens)
+		lista_itens->ClearChildren();
+
+	if (!IsValid(inventario)) {
+		if (texto_lista_vazia) {
+			texto_lista_vazia->SetText(FText::FromString(TEXT("Inventário indisponível.")));
+			texto_lista_vazia->SetVisibility(ESlateVisibility::Visible);
+		}
+		AtualizarDetalhes();
+		return;
+	}
+
+	const TArray<AItem *> itens_atuais = inventario->ObterItens();
+	if (texto_lista_vazia)
+		texto_lista_vazia->SetVisibility(itens_atuais.Num() == 0 ? ESlateVisibility::Visible : ESlateVisibility::Collapsed);
+
+	for (AItem *item : itens_atuais) {
+		if (!IsValid(item) || !lista_itens)
+			continue;
+
+		UItemInventarioEntrada *entrada = CreateWidget<UItemInventarioEntrada>(GetOwningPlayer(), UItemInventarioEntrada::StaticClass());
+		if (!entrada)
+			continue;
+		entrada->Configurar(item, this);
+		UVerticalBoxSlot *slot_entrada = lista_itens->AddChildToVerticalBox(entrada);
+		if (slot_entrada)
+			slot_entrada->SetPadding(FMargin(0.0f, 4.0f, 0.0f, 4.0f));
+
+		if (item == inventario->ObterItemNaMao())
+			item_selecionado = item;
+	}
+
+	if (!IsValid(item_selecionado)) {
+		for (AItem *item : itens_atuais) {
+			if (IsValid(item)) {
+				item_selecionado = item;
+				break;
+			}
+		}
+	}
+	AtualizarDetalhes();
 }
 
 void UTelaInventario::FecharInventario() {
 	FecharDocumento();
 	inventario = nullptr;
+	item_selecionado = nullptr;
 }
 
 void UTelaInventario::AbrirDocumento(ADocumento *documento) {
@@ -35,4 +241,48 @@ void UTelaInventario::FecharDocumento() {
 
 TArray<AItem *> UTelaInventario::ObterItens() const {
 	return inventario ? inventario->ObterItens() : TArray<AItem *>();
+}
+
+void UTelaInventario::SelecionarItem(AItem *item) {
+	if (!IsValid(item) || !IsValid(inventario) || !inventario->PossuiItem(item))
+		return;
+	item_selecionado = item;
+	AtualizarDetalhes();
+}
+
+void UTelaInventario::AtualizarDetalhes() {
+	if (!texto_nome_item || !texto_descricao_item || !texto_estado_item || !botao_equipar)
+		return;
+
+	if (!IsValid(item_selecionado) || !IsValid(inventario)) {
+		texto_nome_item->SetText(FText::FromString(TEXT("Nenhum item selecionado")));
+		texto_descricao_item->SetText(FText::FromString(TEXT("Selecione um item na lista para ver sua descrição.")));
+		texto_estado_item->SetText(FText::GetEmpty());
+		botao_equipar->SetIsEnabled(false);
+		return;
+	}
+
+	texto_nome_item->SetText(item_selecionado->ObterNomeItem());
+	const FText descricao = item_selecionado->ObterDescricaoItem();
+	texto_descricao_item->SetText(descricao.IsEmpty()
+		? FText::FromString(TEXT("Nenhuma descrição disponível para este item."))
+		: descricao);
+
+	const bool esta_na_mao = inventario->ObterItemNaMao() == item_selecionado;
+	texto_estado_item->SetText(esta_na_mao
+		? FText::FromString(TEXT("Item atualmente equipado"))
+		: FText::FromString(TEXT("Guardado no inventário")));
+	botao_equipar->SetIsEnabled(!esta_na_mao);
+}
+
+void UTelaInventario::EquiparItemSelecionado() {
+	if (!IsValid(item_selecionado) || !IsValid(inventario))
+		return;
+	inventario->TrocarItemMao(item_selecionado);
+	AtualizarDetalhes();
+}
+
+void UTelaInventario::FecharPelaInterface() {
+	if (AMeuPlayerController *controlador = Cast<AMeuPlayerController>(GetOwningPlayer()))
+		controlador->FecharInventario();
 }

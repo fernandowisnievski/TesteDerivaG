@@ -1,5 +1,6 @@
-// Classe da tela do inventário do jogador.
+// Tela nativa do inventário do jogador.
 #pragma once
+
 #include "CoreMinimal.h"
 #include "Blueprint/UserWidget.h"
 #include "Item.h"
@@ -7,16 +8,52 @@
 
 class ADocumento;
 class UInventario;
+class UBorder;
+class UButton;
+class UTextBlock;
+class UVerticalBox;
 
 UCLASS()
 class ADERIVA_API UTelaInventario : public UUserWidget {
 	GENERATED_BODY()
+
 protected:
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Inventário")
 	UInventario *inventario;
 
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Inventário")
 	ADocumento *documento_aberto;
+
+	UPROPERTY(Transient)
+	AItem *item_selecionado = nullptr;
+
+	UPROPERTY(Transient)
+	UVerticalBox *lista_itens = nullptr;
+
+	UPROPERTY(Transient)
+	UTextBlock *texto_nome_item = nullptr;
+
+	UPROPERTY(Transient)
+	UTextBlock *texto_descricao_item = nullptr;
+
+	UPROPERTY(Transient)
+	UTextBlock *texto_estado_item = nullptr;
+
+	UPROPERTY(Transient)
+	UTextBlock *texto_lista_vazia = nullptr;
+
+	UPROPERTY(Transient)
+	UButton *botao_equipar = nullptr;
+
+	virtual void NativeOnInitialized() override;
+	void CriarInterfaceNativa();
+	void AtualizarDetalhes();
+
+	UFUNCTION()
+	void EquiparItemSelecionado();
+
+	UFUNCTION()
+	void FecharPelaInterface();
 
 public:
 	UTelaInventario(const FObjectInitializer &object_initializer);
@@ -35,4 +72,7 @@ public:
 
 	UFUNCTION(BlueprintCallable, Category = "Inventário")
 	TArray<AItem *> ObterItens() const;
+
+	UFUNCTION(BlueprintCallable, Category = "Inventário")
+	void SelecionarItem(AItem *item);
 };
