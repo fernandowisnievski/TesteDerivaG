@@ -1,6 +1,5 @@
 // Implementação do controller do jogador.
 #include "MeuPlayerControl.h"
-
 #include "HUDJogador.h"
 #include "Inventario.h"
 #include "Item.h"
@@ -19,77 +18,59 @@
 AMeuPlayerController::AMeuPlayerController()
 {
 	PrimaryActorTick.bCanEverTick = true;
-	hub = nullptr;
-	menu = nullptr;
-	inventario = nullptr;
-	morte = nullptr;
+	hub = nullptr; menu = nullptr; inventario = nullptr; morte = nullptr;
 }
-
 void AMeuPlayerController::BeginPlay()
 {
 	Super::BeginPlay();
 	bShowMouseCursor = false;
 	const TSubclassOf<UHUDJogador> classe_hud_ativa = classe_hub ? classe_hub : UHUDJogador::StaticClass();
 	hub = CreateWidget<UHUDJogador>(this, classe_hud_ativa);
-	if (hub) {
-		hub->AddToViewport();
-		UE_LOG(LogTemp, Log, TEXT("HUD do jogador criada e adicionada ao viewport."));
-	} else {
-		UE_LOG(LogTemp, Error, TEXT("Falha ao criar a HUD do jogador."));
-	}
+	if (hub) { hub->AddToViewport(); UE_LOG(LogTemp, Log, TEXT("HUD do jogador criada e adicionada ao viewport.")); }
+	else UE_LOG(LogTemp, Error, TEXT("Falha ao criar a HUD do jogador."));
 	AtualizarHUD();
-	if (hub) {
-		if (UMeuGameInstance* instancia = Cast<UMeuGameInstance>(GetGameInstance()))
-			hub->AtualizarObjetivo(instancia->objetivo_atual);
-	}
+	if (hub) if (UMeuGameInstance* instancia = Cast<UMeuGameInstance>(GetGameInstance()))
+		hub->AtualizarObjetivo(instancia->objetivo_atual);
 }
-
 void AMeuPlayerController::Tick(float DeltaSeconds)
 {
 	Super::Tick(DeltaSeconds);
 	AtualizarDicaInteracao();
 }
-
 void AMeuPlayerController::AtualizarDicaInteracao()
 {
 	if (!hub || UGameplayStatics::IsGamePaused(this) || (inventario && inventario->IsInViewport())) {
 		if (hub) hub->AtualizarInteracao(FText::GetEmpty(), FVector2D::ZeroVector, false);
 		return;
 	}
-
-	FVector origem;
-	FRotator rotacao;
+	FVector origem; FRotator rotacao;
 	GetPlayerViewPoint(origem, rotacao);
 	const FVector fim = origem + rotacao.Vector() * 450.0f;
 	FHitResult resultado;
 	FCollisionQueryParams parametros(SCENE_QUERY_STAT(DicaInteracao), true);
 	parametros.AddIgnoredActor(this);
 	if (APawn* jogador = GetPawn()) parametros.AddIgnoredActor(jogador);
-
-	const bool atingiu = GetWorld() && GetWorld()->LineTraceSingleByChannel(
-		resultado, origem, fim, ECC_Visibility, parametros);
+	const bool atingiu = GetWorld() && GetWorld()->LineTraceSingleByChannel(resultado, origem, fim, ECC_Visibility, parametros);
 	APorta* porta = atingiu ? Cast<APorta>(resultado.GetActor()) : nullptr;
 	if (!IsValid(porta) || !portas_proximas.Contains(porta)) {
 		hub->AtualizarInteracao(FText::GetEmpty(), FVector2D::ZeroVector, false);
 		return;
 	}
-
 	FText dica;
-	if (porta->EstaAberta())
-		dica = FText::FromString(TEXT("Fechar [E]"));
-	else if (porta->PrecisaDeChave())
-		dica = FText::FromString(TEXT("Porta trancada"));
-	else
-		dica = FText::FromString(TEXT("Abrir [E]"));
-
+	if (porta->EstaAberta()) dica = FText::FromString(TEXT("Fechar [E]"));
+	else if (porta->PrecisaDeChave()) {
+		AJogador* jogador = Cast<AJogador>(GetPawn());
+		UInventario* inventario_jogador = IsValid(jogador) ? jogador->ObterInventario() : nullptr;
+		dica = porta->PodeDestrancarComInventario(inventario_jogador)
+			? FText::FromString(TEXT("Destrancar [E]"))
+			: FText::FromString(TEXT("Trancada"));
+	} else dica = FText::FromString(TEXT("Abrir [E]"));
 	FVector2D posicao_tela;
 	const FVector posicao_mundo = porta->GetActorLocation() + FVector(0.0f, 0.0f, 110.0f);
 	if (ProjectWorldLocationToScreen(posicao_mundo, posicao_tela, true))
 		hub->AtualizarInteracao(dica, posicao_tela, true);
-	else
-		hub->AtualizarInteracao(FText::GetEmpty(), FVector2D::ZeroVector, false);
+	else hub->AtualizarInteracao(FText::GetEmpty(), FVector2D::ZeroVector, false);
 }
-
 void AMeuPlayerController::SetupInputComponent()
 {
 	Super::SetupInputComponent();
@@ -99,58 +80,42 @@ void AMeuPlayerController::SetupInputComponent()
 	InputComponent->BindKey(EKeys::E, IE_Pressed, this, &AMeuPlayerController::InteragirComPorta);
 	InputComponent->BindAction(TEXT("Fire"), IE_Pressed, this, &AMeuPlayerController::UsarItem);
 }
-
 void AMeuPlayerController::Pausar()
 {
 	if (UGameplayStatics::IsGamePaused(this)) { Despausar(); return; }
 	if (!menu && classe_menu_pausa) menu = CreateWidget<UMenuPausa>(this, classe_menu_pausa);
 	if (!menu) { UE_LOG(LogTemp, Warning, TEXT("classe_menu_pausa nao foi definida no PlayerController.")); return; }
-	menu->AddToViewport();
-	UGameplayStatics::SetGamePaused(this, true);
-	bShowMouseCursor = true;
-	SetInputMode(FInputModeUIOnly());
+	menu->AddToViewport(); UGameplayStatics::SetGamePaused(this, true);
+	bShowMouseCursor = true; SetInputMode(FInputModeUIOnly());
 }
-
 void AMeuPlayerController::Despausar()
 {
 	UGameplayStatics::SetGamePaused(this, false);
 	if (menu) menu->RemoveFromParent();
-	bShowMouseCursor = false;
-	SetInputMode(FInputModeGameOnly());
+	bShowMouseCursor = false; SetInputMode(FInputModeGameOnly());
 }
-
 void AMeuPlayerController::AbrirInventario()
 {
 	if (inventario && inventario->IsInViewport()) { FecharInventario(); return; }
 	if (!inventario && classe_tela_inventario) inventario = CreateWidget<UTelaInventario>(this, classe_tela_inventario);
 	if (!inventario) { UE_LOG(LogTemp, Warning, TEXT("classe_tela_inventario nao foi definida no PlayerController.")); return; }
-	if (AJogador* jogador = Cast<AJogador>(GetPawn())) {
-		if (UInventario* inventario_jogador = jogador->ObterInventario())
-			inventario->AbrirInventario(inventario_jogador);
-	}
-	inventario->AddToViewport();
-	bShowMouseCursor = true;
-	SetInputMode(FInputModeUIOnly());
+	if (AJogador* jogador = Cast<AJogador>(GetPawn()))
+		if (UInventario* inventario_jogador = jogador->ObterInventario()) inventario->AbrirInventario(inventario_jogador);
+	inventario->AddToViewport(); bShowMouseCursor = true; SetInputMode(FInputModeUIOnly());
 }
-
 void AMeuPlayerController::FecharInventario()
 {
 	if (inventario) { inventario->FecharInventario(); inventario->RemoveFromParent(); }
-	bShowMouseCursor = false;
-	SetInputMode(FInputModeGameOnly());
+	bShowMouseCursor = false; SetInputMode(FInputModeGameOnly());
 }
-
 void AMeuPlayerController::MostrarTelaMorte()
 {
 	if (morte && morte->IsInViewport()) return;
 	if (!tela_morte) { UE_LOG(LogTemp, Warning, TEXT("ClasseTelaMorte nao foi definida no PlayerController.")); return; }
 	morte = CreateWidget<UTelaMorte>(this, tela_morte);
 	if (morte) morte->AddToViewport();
-	UGameplayStatics::SetGamePaused(this, true);
-	bShowMouseCursor = true;
-	SetInputMode(FInputModeUIOnly());
+	UGameplayStatics::SetGamePaused(this, true); bShowMouseCursor = true; SetInputMode(FInputModeUIOnly());
 }
-
 void AMeuPlayerController::UsarItem()
 {
 	AJogador* jogador = Cast<AJogador>(GetPawn());
@@ -159,23 +124,14 @@ void AMeuPlayerController::UsarItem()
 	if (!IsValid(inventario_jogador)) return;
 	AItem* item = inventario_jogador->ObterItemNaMao();
 	if (!IsValid(item) || !GetWorld()) return;
-	FVector origem;
-	FRotator rotacao;
-	GetPlayerViewPoint(origem, rotacao);
-	FHitResult resultado;
-	const FVector fim = origem + rotacao.Vector() * 300.0f;
+	FVector origem; FRotator rotacao; GetPlayerViewPoint(origem, rotacao);
+	FHitResult resultado; const FVector fim = origem + rotacao.Vector() * 300.0f;
 	FCollisionQueryParams parametros(SCENE_QUERY_STAT(UsarItem), true);
-	parametros.AddIgnoredActor(this);
-	parametros.AddIgnoredActor(jogador);
-	AActor* alvo = GetWorld()->LineTraceSingleByChannel(resultado, origem, fim, ECC_Visibility, parametros)
-		? resultado.GetActor() : nullptr;
+	parametros.AddIgnoredActor(this); parametros.AddIgnoredActor(jogador);
+	AActor* alvo = GetWorld()->LineTraceSingleByChannel(resultado, origem, fim, ECC_Visibility, parametros) ? resultado.GetActor() : nullptr;
 	item->UsarItem(jogador, alvo);
-	if (!IsValid(item)) {
-		inventario_jogador->RemoverItem(item);
-		AtualizarHUD();
-	}
+	if (!IsValid(item)) { inventario_jogador->RemoverItem(item); AtualizarHUD(); }
 }
-
 void AMeuPlayerController::AtualizarHUD()
 {
 	if (!hub) return;
@@ -187,22 +143,15 @@ void AMeuPlayerController::AtualizarHUD()
 		}
 	}
 }
-
-void AMeuPlayerController::AtualizarObjetivo(const FText& novo_objetivo)
-{
-	if (hub) hub->AtualizarObjetivo(novo_objetivo);
-}
-
+void AMeuPlayerController::AtualizarObjetivo(const FText& novo_objetivo) { if (hub) hub->AtualizarObjetivo(novo_objetivo); }
 void AMeuPlayerController::AdicionarPortasProximas(const TArray<APorta*>& novas_portas)
 {
 	for (APorta* porta : novas_portas) if (IsValid(porta)) portas_proximas.AddUnique(porta);
 }
-
 void AMeuPlayerController::RemoverPortasProximas(const TArray<APorta*>& portas_a_remover)
 {
 	for (APorta* porta : portas_a_remover) portas_proximas.Remove(porta);
 }
-
 void AMeuPlayerController::InteragirComPorta()
 {
 	if (UGameplayStatics::IsGamePaused(this) || (inventario && inventario->IsInViewport())) return;
