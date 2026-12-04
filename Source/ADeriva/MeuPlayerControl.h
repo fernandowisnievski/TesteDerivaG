@@ -22,6 +22,7 @@ protected:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "TelaMorte") TSubclassOf<UTelaMorte> tela_morte;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "HUD") UTelaMorte* morte;
 	UPROPERTY() TArray<APorta*> portas_proximas;
+	UPROPERTY() TMap<APorta*, FVector> centros_trigger_portas;
 	void AtualizarDicaInteracao();
 public:
 	AMeuPlayerController();
@@ -37,7 +38,7 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "PlayerController") void AtualizarHUD();
 	UFUNCTION(BlueprintCallable, Category = "PlayerController") void AtualizarItemNaMaoHUD();
 	UFUNCTION(BlueprintCallable, Category = "PlayerController") void AtualizarObjetivo(const FText& novo_objetivo);
-	UFUNCTION(BlueprintCallable, Category = "Porta") void AdicionarPortasProximas(const TArray<APorta*>& novas_portas);
+	UFUNCTION(BlueprintCallable, Category = "Porta") void AdicionarPortasProximas(const TArray<APorta*>& novas_portas, const FVector& centro_trigger);
 	UFUNCTION(BlueprintCallable, Category = "Porta") void RemoverPortasProximas(const TArray<APorta*>& portas_a_remover);
-	UFUNCTION(BlueprintCallable, Category = "Porta") void InteragirComPorta();
+	UFUNCTION(BlueprintCallable, Category = "PlayerController") void InteragirComPorta();
 };
