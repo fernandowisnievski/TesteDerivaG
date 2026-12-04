@@ -1,6 +1,7 @@
 // Implementação da classe do jogador.
 #include "Jogador.h"
 #include "GameFramework/CharacterMovementComponent.h"
+#include "Components/SceneComponent.h"
 #include "Inventario.h"
 #include "MeuPlayerControl.h"
 
@@ -16,6 +17,16 @@ void AJogador::BeginPlay() {
 	Super::BeginPlay();
 	vida_maxima = FMath::Max(1.0f, vida_maxima);
 	vida = FMath::Clamp(vida, 0.0f, vida_maxima);
+}
+
+USceneComponent *AJogador::ObterPontoAnexacaoItem() const {
+	TArray<USceneComponent*> componentes;
+	GetComponents<USceneComponent>(componentes);
+	for (USceneComponent *componente : componentes) {
+		if (IsValid(componente) && componente->ComponentHasTag(TEXT("PontoMaoItem")))
+			return componente;
+	}
+	return GetMesh();
 }
 
 void AJogador::Esconder() {
