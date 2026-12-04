@@ -139,9 +139,17 @@ void AMeuPlayerController::AtualizarHUD()
 		hub->AtualizarBarraVida(jogador);
 		if (UInventario* inventario_jogador = jogador->ObterInventario()) {
 			hub->AtualizarAtalhos(inventario_jogador->ObterItens());
-			hub->AtualizarItemNaMao(inventario_jogador->ObterItemNaMao());
 		}
 	}
+}
+void AMeuPlayerController::AtualizarItemNaMaoHUD()
+{
+	if (!hub) return;
+	if (AJogador* jogador = Cast<AJogador>(GetPawn())) {
+		if (UInventario* inventario_jogador = jogador->ObterInventario())
+			hub->AtualizarItemNaMao(inventario_jogador->ObterItemNaMao());
+		else hub->AtualizarItemNaMao(nullptr);
+	} else hub->AtualizarItemNaMao(nullptr);
 }
 void AMeuPlayerController::AtualizarObjetivo(const FText& novo_objetivo) { if (hub) hub->AtualizarObjetivo(novo_objetivo); }
 void AMeuPlayerController::AdicionarPortasProximas(const TArray<APorta*>& novas_portas)
