@@ -16,16 +16,16 @@ protected:
 	UPROPERTY(Transient)
 	UProgressBar *BarraVida = nullptr;
 	UPROPERTY(Transient)
-	UTextBlock *texto_objetivo = nullptr;
-	UPROPERTY(Transient)
 	UTextBlock *texto_item_na_mao = nullptr;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "HUDJogador")
 	FText objetivo;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "HUDJogador")
 	TArray<AItem *> atalhos;
+	FTimerHandle timer_nome_item;
 
 	virtual void NativeOnInitialized() override;
 	void CriarHUDNativo();
+	void OcultarNomeItem();
 public:
 	UHUDJogador(const FObjectInitializer &ObjectInitializer);
 	UFUNCTION(BlueprintCallable, Category = "HUDJogador")
