@@ -46,7 +46,7 @@ void UTelaInventario::CriarInterfaceNativa() {
 			slot_fundo->SetAnchors(FAnchors(0.0f, 0.0f, 1.0f, 1.0f));
 			slot_fundo->SetOffsets(FMargin(0.0f));
 		}
-		fundo->SetBrushColor(FLinearColor(0.015f, 0.022f, 0.028f, 0.88f));
+		fundo->SetBrushColor(FLinearColor(0.008f, 0.012f, 0.016f, 0.58f));
 	}
 
 	UBorder *painel = WidgetTree->ConstructWidget<UBorder>(UBorder::StaticClass(), TEXT("PainelInventario"));
@@ -60,7 +60,7 @@ void UTelaInventario::CriarInterfaceNativa() {
 		slot_painel->SetSize(FVector2D(900.0f, 570.0f));
 	}
 	painel->SetPadding(FMargin(26.0f));
-	painel->SetBrushColor(FLinearColor(0.055f, 0.075f, 0.085f, 0.98f));
+	painel->SetBrushColor(FLinearColor(0.025f, 0.035f, 0.042f, 0.84f));
 
 	UVerticalBox *conteudo = WidgetTree->ConstructWidget<UVerticalBox>(UVerticalBox::StaticClass(), TEXT("ConteudoInventario"));
 	painel->SetContent(conteudo);
@@ -86,7 +86,7 @@ void UTelaInventario::CriarInterfaceNativa() {
 
 	UBorder *painel_lista = WidgetTree->ConstructWidget<UBorder>(UBorder::StaticClass(), TEXT("PainelListaItens"));
 	painel_lista->SetPadding(FMargin(14.0f));
-	painel_lista->SetBrushColor(FLinearColor(0.085f, 0.105f, 0.115f, 1.0f));
+	painel_lista->SetBrushColor(FLinearColor(0.045f, 0.058f, 0.064f, 0.88f));
 	UHorizontalBoxSlot *slot_lista = colunas->AddChildToHorizontalBox(painel_lista);
 	if (slot_lista) {
 		slot_lista->SetSize(FSlateChildSize(ESlateSizeRule::Fill));
@@ -113,7 +113,7 @@ void UTelaInventario::CriarInterfaceNativa() {
 
 	UBorder *painel_detalhes = WidgetTree->ConstructWidget<UBorder>(UBorder::StaticClass(), TEXT("PainelDetalhes"));
 	painel_detalhes->SetPadding(FMargin(22.0f));
-	painel_detalhes->SetBrushColor(FLinearColor(0.075f, 0.09f, 0.095f, 1.0f));
+	painel_detalhes->SetBrushColor(FLinearColor(0.04f, 0.05f, 0.055f, 0.88f));
 	UHorizontalBoxSlot *slot_detalhes = colunas->AddChildToHorizontalBox(painel_detalhes);
 	if (slot_detalhes) {
 		slot_detalhes->SetSize(FSlateChildSize(ESlateSizeRule::Fill));
