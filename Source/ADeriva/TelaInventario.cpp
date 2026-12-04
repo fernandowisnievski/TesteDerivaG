@@ -260,10 +260,11 @@ void UTelaInventario::AtualizarDetalhes() {
 		painel_detalhes->SetVisibility(mostrar_detalhes ? ESlateVisibility::Visible : ESlateVisibility::Collapsed);
 	if (botao_equipar)
 		botao_equipar->SetVisibility(mostrar_detalhes ? ESlateVisibility::Visible : ESlateVisibility::Collapsed);
-	if (slot_lista_itens)
+	if (slot_lista_itens) {
 		FSlateChildSize tamanho_lista(ESlateSizeRule::Fill);
 		tamanho_lista.Value = mostrar_detalhes ? 6.0f : 1.0f;
 		slot_lista_itens->SetSize(tamanho_lista);
+	}
 	if (slot_painel_detalhes) {
 		FSlateChildSize tamanho_detalhes(ESlateSizeRule::Fill);
 		tamanho_detalhes.Value = 4.0f;
