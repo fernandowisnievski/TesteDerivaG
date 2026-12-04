@@ -1,4 +1,4 @@
-﻿// Essa é a classe do HUD do jogador.
+// Essa é a classe do HUD do jogador.
 #pragma once
 #include "CoreMinimal.h"
 #include "Blueprint/UserWidget.h"
@@ -13,16 +13,19 @@ UCLASS()
 class ADERIVA_API UHUDJogador : public UUserWidget {
 	GENERATED_BODY()
 protected:
-	UPROPERTY(BlueprintReadOnly, meta = (BindWidget))
-	UProgressBar *BarraVida;
-	UPROPERTY(BlueprintReadOnly, meta = (BindWidgetOptional))
-	UTextBlock *texto_objetivo;
-	UPROPERTY(BlueprintReadOnly, meta = (BindWidgetOptional))
-	UTextBlock *texto_item_na_mao;
+	UPROPERTY(Transient)
+	UProgressBar *BarraVida = nullptr;
+	UPROPERTY(Transient)
+	UTextBlock *texto_objetivo = nullptr;
+	UPROPERTY(Transient)
+	UTextBlock *texto_item_na_mao = nullptr;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "HUDJogador")
 	FText objetivo;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "HUDJogador")
 	TArray<AItem *> atalhos;
+
+	virtual void NativeOnInitialized() override;
+	void CriarHUDNativo();
 public:
 	UHUDJogador(const FObjectInitializer &ObjectInitializer);
 	UFUNCTION(BlueprintCallable, Category = "HUDJogador")
