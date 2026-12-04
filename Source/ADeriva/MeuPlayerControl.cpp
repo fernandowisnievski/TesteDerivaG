@@ -61,8 +61,11 @@ void AMeuPlayerController::AtualizarDicaInteracao()
 		hub->AtualizarMira(true, true);
 		FVector2D posicao_item;
 		const FVector ponto_item = item_no_cenario->GetActorLocation() + FVector(0.0f, 0.0f, 35.0f);
-		if (ProjectWorldLocationToScreen(ponto_item, posicao_item, true))
+		if (ProjectWorldLocationToScreen(ponto_item, posicao_item, true)) {
+			// Desloca a dica para a direita para centralizá-la visualmente sobre o item.
+			posicao_item.X += 45.0f;
 			hub->AtualizarInteracao(FText::FromString(TEXT("Pegar [E]")), posicao_item, true);
+		}
 		else
 			hub->AtualizarInteracao(FText::GetEmpty(), FVector2D::ZeroVector, false);
 		return;
