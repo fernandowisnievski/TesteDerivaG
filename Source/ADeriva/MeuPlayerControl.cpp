@@ -39,10 +39,13 @@ void AMeuPlayerController::Tick(float DeltaSeconds)
 }
 void AMeuPlayerController::AtualizarDicaInteracao()
 {
-	if (!hub || UGameplayStatics::IsGamePaused(this) || (inventario && inventario->IsInViewport())) {
-		if (hub) hub->AtualizarInteracao(FText::GetEmpty(), FVector2D::ZeroVector, false);
+	if (!hub) return;
+	if (UGameplayStatics::IsGamePaused(this) || (inventario && inventario->IsInViewport())) {
+		hub->AtualizarMira(false, false);
+		hub->AtualizarInteracao(FText::GetEmpty(), FVector2D::ZeroVector, false);
 		return;
 	}
+	hub->AtualizarMira(false, true);
 	FVector origem; FRotator rotacao;
 	GetPlayerViewPoint(origem, rotacao);
 	const FVector fim = origem + rotacao.Vector() * 300.0f;
@@ -53,6 +56,7 @@ void AMeuPlayerController::AtualizarDicaInteracao()
 	const bool atingiu = GetWorld() && GetWorld()->LineTraceSingleByChannel(resultado, origem, fim, ECC_Visibility, parametros);
 	AItem* item_no_cenario = atingiu ? Cast<AItem>(resultado.GetActor()) : nullptr;
 	if (IsValid(item_no_cenario)) {
+		hub->AtualizarMira(true, true);
 		FVector2D posicao_item;
 		const FVector ponto_item = item_no_cenario->GetActorLocation() + FVector(0.0f, 0.0f, 35.0f);
 		if (ProjectWorldLocationToScreen(ponto_item, posicao_item, true))
@@ -66,6 +70,7 @@ void AMeuPlayerController::AtualizarDicaInteracao()
 		hub->AtualizarInteracao(FText::GetEmpty(), FVector2D::ZeroVector, false);
 		return;
 	}
+	hub->AtualizarMira(true, true);
 	FText dica;
 	if (porta->EstaAberta()) dica = FText::FromString(TEXT("Fechar [E]"));
 	else if (porta->PrecisaDeChave()) {

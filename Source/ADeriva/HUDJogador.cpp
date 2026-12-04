@@ -3,6 +3,7 @@
 
 #include "Blueprint/WidgetTree.h"
 #include "Components/CanvasPanel.h"
+#include "Components/Border.h"
 #include "Components/CanvasPanelSlot.h"
 #include "Components/ProgressBar.h"
 #include "Components/TextBlock.h"
@@ -28,6 +29,31 @@ void UHUDJogador::CriarHUDNativo() {
 	if (!canvas)
 		return;
 	WidgetTree->RootWidget = canvas;
+
+	// Mira discreta no centro da tela, formada por quatro pequenos segmentos.
+	const FVector2D posicoes_mira[4] = {
+		FVector2D(0.0f, -7.0f), FVector2D(0.0f, 7.0f),
+		FVector2D(-7.0f, 0.0f), FVector2D(7.0f, 0.0f)
+	};
+	const FVector2D tamanhos_mira[4] = {
+		FVector2D(2.0f, 5.0f), FVector2D(2.0f, 5.0f),
+		FVector2D(5.0f, 2.0f), FVector2D(5.0f, 2.0f)
+	};
+	for (int32 indice = 0; indice < 4; ++indice) {
+		UBorder* segmento = WidgetTree->ConstructWidget<UBorder>(
+			UBorder::StaticClass(), FName(*FString::Printf(TEXT("Mira_%d"), indice)));
+		if (!segmento) continue;
+		UCanvasPanelSlot* slot_mira = canvas->AddChildToCanvas(segmento);
+		if (slot_mira) {
+			slot_mira->SetAnchors(FAnchors(0.5f, 0.5f, 0.5f, 0.5f));
+			slot_mira->SetAlignment(FVector2D(0.5f, 0.5f));
+			slot_mira->SetPosition(posicoes_mira[indice]);
+			slot_mira->SetSize(tamanhos_mira[indice]);
+		}
+		segmento->SetBrushColor(FLinearColor(0.92f, 0.90f, 0.82f, 0.9f));
+		segmento->SetVisibility(ESlateVisibility::HitTestInvisible);
+		elementos_mira.Add(segmento);
+	}
 
 	BarraVida = WidgetTree->ConstructWidget<UProgressBar>(UProgressBar::StaticClass(), TEXT("BarraVida"));
 	if (BarraVida) {
@@ -112,4 +138,15 @@ void UHUDJogador::AtualizarInteracao(const FText &texto, const FVector2D &posica
 	texto_interacao->SetText(texto);
 	slot_interacao->SetPosition(posicao_tela);
 	texto_interacao->SetVisibility(ESlateVisibility::HitTestInvisible);
+}
+
+void UHUDJogador::AtualizarMira(bool alvo_interativo, bool visivel) {
+	const FLinearColor cor = alvo_interativo
+		? FLinearColor(1.0f, 0.72f, 0.25f, 1.0f)
+		: FLinearColor(0.92f, 0.90f, 0.82f, 0.9f);
+	for (UBorder* segmento : elementos_mira) {
+		if (!IsValid(segmento)) continue;
+		segmento->SetBrushColor(cor);
+		segmento->SetVisibility(visivel ? ESlateVisibility::HitTestInvisible : ESlateVisibility::Collapsed);
+	}
 }

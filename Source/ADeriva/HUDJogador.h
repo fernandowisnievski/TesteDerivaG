@@ -9,6 +9,7 @@ class APawn;
 class UCanvasPanelSlot;
 class UProgressBar;
 class UTextBlock;
+class UBorder;
 UCLASS()
 class ADERIVA_API UHUDJogador : public UUserWidget {
 	GENERATED_BODY()
@@ -16,6 +17,7 @@ protected:
 	UPROPERTY(Transient) UProgressBar *BarraVida = nullptr;
 	UPROPERTY(Transient) UTextBlock *texto_item_na_mao = nullptr;
 	UPROPERTY(Transient) UTextBlock *texto_interacao = nullptr;
+	UPROPERTY(Transient) TArray<UBorder*> elementos_mira;
 	UPROPERTY(Transient) UCanvasPanelSlot *slot_interacao = nullptr;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "HUDJogador") FText objetivo;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "HUDJogador") TArray<AItem *> atalhos;
@@ -30,4 +32,5 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "HUDJogador") void AtualizarAtalhos(const TArray<AItem *> &novos_atalhos);
 	UFUNCTION(BlueprintCallable, Category = "HUDJogador") void AtualizarItemNaMao(AItem *item);
 	UFUNCTION(BlueprintCallable, Category = "HUDJogador") void AtualizarInteracao(const FText &texto, const FVector2D &posicao_tela, bool visivel);
+	UFUNCTION(BlueprintCallable, Category = "HUDJogador") void AtualizarMira(bool alvo_interativo, bool visivel);
 };
