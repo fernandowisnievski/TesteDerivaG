@@ -148,7 +148,10 @@ void UTelaInventario::CriarInterfaceNativa() {
 	moldura_previa->SetWidthOverride(220.0f);
 	moldura_previa->SetHeightOverride(220.0f);
 	imagem_previa_item = WidgetTree->ConstructWidget<UImage>(UImage::StaticClass(), TEXT("Previa3DItem"));
-	imagem_previa_item->SetBrushFromTexture(render_target_previa, false);
+	FSlateBrush pincel_previa;
+	pincel_previa.SetResourceObject(render_target_previa);
+	pincel_previa.ImageSize = FVector2D(512.0f, 512.0f);
+	imagem_previa_item->SetBrush(pincel_previa);
 	moldura_previa->SetContent(imagem_previa_item);
 	UVerticalBoxSlot *slot_previa = conteudo_detalhes->AddChildToVerticalBox(moldura_previa);
 	if (slot_previa) {
