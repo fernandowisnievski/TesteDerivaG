@@ -28,3 +28,10 @@ void UHUDJogador::AtualizarObjetivo(const FText &novo_objetivo) {
 void UHUDJogador::AtualizarAtalhos(const TArray<AItem *> &novos_atalhos) {
 	atalhos = novos_atalhos;
 }
+
+void UHUDJogador::AtualizarItemNaMao(AItem *item) {
+	if (!texto_item_na_mao)
+		return;
+
+	texto_item_na_mao->SetText(IsValid(item) ? item->ObterNomeItem() : FText::FromString(TEXT("Mão vazia")));
+}
