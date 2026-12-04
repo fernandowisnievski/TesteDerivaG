@@ -6,6 +6,7 @@
 
 AChave::AChave() {
 	PrimaryActorTick.bCanEverTick = false;
+	bPodeEquiparNaMao = false;
 	mesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("ChaveMesh"));
 	RootComponent = mesh;
 }

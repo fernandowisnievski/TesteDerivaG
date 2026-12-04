@@ -18,6 +18,9 @@ protected:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Item|Apresentação")
 	UTexture2D *icone_inventario = nullptr;
 
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Item|Inventário")
+	bool bPodeEquiparNaMao = true;
+
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Item|Apresentação")
 	FText nome_item;
 
@@ -35,6 +38,9 @@ public:
 
 	UFUNCTION(BlueprintPure, Category = "Item")
 	UTexture2D *ObterIconeInventario() const { return icone_inventario; }
+
+	UFUNCTION(BlueprintPure, Category = "Item|Inventário")
+	bool PodeEquiparNaMao() const { return bPodeEquiparNaMao; }
 
 	UFUNCTION(BlueprintPure, Category = "Item")
 	FText ObterNomeItem() const {

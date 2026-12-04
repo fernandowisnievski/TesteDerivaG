@@ -253,13 +253,14 @@ void UTelaInventario::SelecionarItem(AItem *item) {
 }
 
 void UTelaInventario::AtualizarDetalhes() {
-	if (!texto_nome_item || !texto_descricao_item || !texto_estado_item || !botao_equipar)
+	if (!texto_nome_item || !texto_descricao_item || !texto_estado_item || !botao_equipar || !texto_botao_equipar)
 		return;
 
 	if (!IsValid(item_selecionado) || !IsValid(inventario)) {
 		texto_nome_item->SetText(FText::FromString(TEXT("Nenhum item selecionado")));
 		texto_descricao_item->SetText(FText::FromString(TEXT("Selecione um item na lista para ver sua descrição.")));
 		texto_estado_item->SetText(FText::GetEmpty());
+		texto_botao_equipar->SetText(FText::FromString(TEXT("Equipar item")));
 		botao_equipar->SetIsEnabled(false);
 		return;
 	}
@@ -274,7 +275,11 @@ void UTelaInventario::AtualizarDetalhes() {
 	texto_estado_item->SetText(esta_na_mao
 		? FText::FromString(TEXT("Item atualmente equipado"))
 		: FText::FromString(TEXT("Guardado no inventário")));
-	botao_equipar->SetIsEnabled(!esta_na_mao);
+	const bool pode_equipar = item_selecionado->PodeEquiparNaMao();
+	texto_botao_equipar->SetText(pode_equipar
+		? FText::FromString(TEXT("Equipar item"))
+		: FText::FromString(TEXT("Não é necessário equipar")));
+	botao_equipar->SetIsEnabled(pode_equipar && !esta_na_mao);
 }
 
 void UTelaInventario::EquiparItemSelecionado() {

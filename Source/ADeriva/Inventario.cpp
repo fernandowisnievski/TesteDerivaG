@@ -16,11 +16,11 @@ void UInventario::AdicionarItem(AItem *item) {
 	if (!IsValid(item) || !IsValid(dono) || !dono->GetRootComponent() || itens.Contains(item)) return;
 	itens.Add(item); item->SetOwner(dono); item->SetActorEnableCollision(false); item->SetActorHiddenInGame(true);
 	item->AttachToComponent(dono->GetRootComponent(), FAttachmentTransformRules::KeepWorldTransform);
-	if (!IsValid(item_na_mao)) TrocarItemMao(item);
+	if (!IsValid(item_na_mao) && item->PodeEquiparNaMao()) TrocarItemMao(item);
 }
 void UInventario::TrocarItemMao(AItem *item) {
 	AJogador *jogador = Cast<AJogador>(GetOwner());
-	if (!IsValid(item) || !itens.Contains(item) || !IsValid(jogador)) return;
+	if (!IsValid(item) || !itens.Contains(item) || !item->PodeEquiparNaMao() || !IsValid(jogador)) return;
 	USceneComponent *ponto_mao = jogador->ObterPontoAnexacaoItem();
 	if (!IsValid(ponto_mao)) return;
 	if (IsValid(item_na_mao)) { item_na_mao->SetActorHiddenInGame(true); item_na_mao->SetActorEnableCollision(false); }
@@ -39,7 +39,7 @@ void UInventario::DroparItem(AItem *item) {
 	if (AActor *dono = GetOwner()) item->SetActorLocation(dono->GetActorLocation() + dono->GetActorForwardVector() * 100.0f);
 	item->SetOwner(nullptr); item->SetActorHiddenInGame(false); item->SetActorEnableCollision(true);
 	if (era_item_na_mao) {
-		for (AItem *proximo_item : itens) if (IsValid(proximo_item)) { TrocarItemMao(proximo_item); break; }
+		for (AItem *proximo_item : itens) if (IsValid(proximo_item) && proximo_item->PodeEquiparNaMao()) { TrocarItemMao(proximo_item); break; }
 		if (!IsValid(item_na_mao)) {
 			if (AJogador *jogador = Cast<AJogador>(GetOwner()))
 				if (AMeuPlayerController *controlador = Cast<AMeuPlayerController>(jogador->GetController()))

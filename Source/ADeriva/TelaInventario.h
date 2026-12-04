@@ -46,6 +46,9 @@ protected:
 	UPROPERTY(Transient)
 	UButton *botao_equipar = nullptr;
 
+	UPROPERTY(Transient)
+	UTextBlock *texto_botao_equipar = nullptr;
+
 	virtual void NativeOnInitialized() override;
 	void CriarInterfaceNativa();
 	void AtualizarDetalhes();
