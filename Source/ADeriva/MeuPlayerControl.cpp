@@ -19,6 +19,7 @@ AMeuPlayerController::AMeuPlayerController()
 {
 	PrimaryActorTick.bCanEverTick = true;
 	hub = nullptr; menu = nullptr; inventario = nullptr; morte = nullptr;
+	classe_tela_inventario = UTelaInventario::StaticClass();
 }
 void AMeuPlayerController::BeginPlay()
 {
