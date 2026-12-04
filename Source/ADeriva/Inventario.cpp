@@ -1,5 +1,9 @@
 #include "Inventario.h"
 
+#include "Components/SceneComponent.h"
+#include "Jogador.h"
+#include "MeuPlayerControl.h"
+
 UInventario::UInventario() {
 	PrimaryComponentTick.bCanEverTick = false;
 	item_na_mao = nullptr;
@@ -23,13 +27,17 @@ void UInventario::AdicionarItem(AItem *item) {
 	item->SetActorHiddenInGame(true);
 	item->AttachToComponent(dono->GetRootComponent(), FAttachmentTransformRules::KeepWorldTransform);
 
-	if (!item_na_mao)
+	if (!IsValid(item_na_mao))
 		TrocarItemMao(item);
 }
 
 void UInventario::TrocarItemMao(AItem *item) {
-	AActor *dono = GetOwner();
-	if (!IsValid(item) || !itens.Contains(item) || !IsValid(dono) || !dono->GetRootComponent())
+	AJogador *jogador = Cast<AJogador>(GetOwner());
+	if (!IsValid(item) || !itens.Contains(item) || !IsValid(jogador))
+		return;
+
+	USceneComponent *ponto_mao = jogador->ObterPontoAnexacaoItem();
+	if (!IsValid(ponto_mao))
 		return;
 
 	if (IsValid(item_na_mao)) {
@@ -38,16 +46,24 @@ void UInventario::TrocarItemMao(AItem *item) {
 	}
 
 	item_na_mao = item;
-	item_na_mao->SetActorHiddenInGame(false);
 	item_na_mao->SetActorEnableCollision(false);
-	item_na_mao->AttachToComponent(dono->GetRootComponent(), FAttachmentTransformRules::SnapToTargetNotIncludingScale);
+	item_na_mao->AttachToComponent(
+		ponto_mao,
+		FAttachmentTransformRules::SnapToTargetNotIncludingScale,
+		jogador->ObterSocketMaoItem());
+	item_na_mao->SetActorRelativeTransform(item_na_mao->ObterTransformNaMao());
+	item_na_mao->SetActorHiddenInGame(false);
+
+	if (AMeuPlayerController *controlador = Cast<AMeuPlayerController>(jogador->GetController()))
+		controlador->AtualizarHUD();
 }
 
 void UInventario::DroparItem(AItem *item) {
 	if (!IsValid(item) || !itens.Remove(item))
 		return;
 
-	if (item_na_mao == item)
+	const bool era_item_na_mao = item_na_mao == item;
+	if (era_item_na_mao)
 		item_na_mao = nullptr;
 
 	item->DetachFromActor(FDetachmentTransformRules::KeepWorldTransform);
@@ -57,12 +73,38 @@ void UInventario::DroparItem(AItem *item) {
 	item->SetOwner(nullptr);
 	item->SetActorHiddenInGame(false);
 	item->SetActorEnableCollision(true);
+
+	if (era_item_na_mao) {
+		for (AItem *proximo_item : itens) {
+			if (IsValid(proximo_item)) {
+				TrocarItemMao(proximo_item);
+				break;
+			}
+		}
+		if (!IsValid(item_na_mao)) {
+			if (AMeuPlayerController *controlador = Cast<AMeuPlayerController>(GetOwner() ? GetOwner()->GetInstigatorController() : nullptr))
+				controlador->AtualizarHUD();
+		}
+	}
 }
 
 void UInventario::RemoverItem(AItem *item) {
+	const bool era_item_na_mao = item_na_mao == item;
 	itens.Remove(item);
-	if (item_na_mao == item)
-		item_na_mao = nullptr;
+	if (!era_item_na_mao)
+		return;
+
+	item_na_mao = nullptr;
+	for (AItem *proximo_item : itens) {
+		if (IsValid(proximo_item)) {
+			TrocarItemMao(proximo_item);
+			break;
+		}
+	}
+	if (!IsValid(item_na_mao)) {
+		if (AMeuPlayerController *controlador = Cast<AMeuPlayerController>(GetOwner() ? GetOwner()->GetInstigatorController() : nullptr))
+			controlador->AtualizarHUD();
+	}
 }
 
 AItem *UInventario::ObterItemNaMao() const {
