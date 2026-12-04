@@ -6,7 +6,6 @@
 #include "HUDJogador.generated.h"
 
 class APawn;
-// Por enquanto vai ter barra de progresso, mas eu pensei em outra ideia.
 class UProgressBar;
 class UTextBlock;
 
@@ -18,6 +17,8 @@ protected:
 	UProgressBar *BarraVida;
 	UPROPERTY(BlueprintReadOnly, meta = (BindWidgetOptional))
 	UTextBlock *texto_objetivo;
+	UPROPERTY(BlueprintReadOnly, meta = (BindWidgetOptional))
+	UTextBlock *texto_item_na_mao;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "HUDJogador")
 	FText objetivo;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "HUDJogador")
@@ -30,4 +31,6 @@ public:
 	void AtualizarObjetivo(const FText &novo_objetivo);
 	UFUNCTION(BlueprintCallable, Category = "HUDJogador")
 	void AtualizarAtalhos(const TArray<AItem *> &novos_atalhos);
+	UFUNCTION(BlueprintCallable, Category = "HUDJogador")
+	void AtualizarItemNaMao(AItem *item);
 };
