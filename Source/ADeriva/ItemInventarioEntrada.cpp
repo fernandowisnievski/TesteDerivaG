@@ -2,7 +2,6 @@
 
 #include "Blueprint/WidgetTree.h"
 #include "Components/Button.h"
-#include "Components/Image.h"
 #include "Components/SizeBox.h"
 #include "Components/TextBlock.h"
 #include "TelaInventario.h"
@@ -29,22 +28,17 @@ void UItemInventarioEntrada::Configurar(AItem *item_atual, UTelaInventario *tela
 	if (!botao || !IsValid(item))
 		return;
 
-	UTexture2D *icone = item->ObterIconeInventario();
-	if (icone) {
-		UImage *imagem = WidgetTree->ConstructWidget<UImage>(UImage::StaticClass(), TEXT("ImagemItem"));
-		imagem->SetBrushFromTexture(icone, true);
-		USizeBox *tamanho = WidgetTree->ConstructWidget<USizeBox>(USizeBox::StaticClass(), TEXT("TamanhoIcone"));
-		tamanho->SetWidthOverride(84.0f);
-		tamanho->SetHeightOverride(84.0f);
-		tamanho->SetContent(imagem);
-		botao->SetContent(tamanho);
-	} else {
-		UTextBlock *alternativa = WidgetTree->ConstructWidget<UTextBlock>(UTextBlock::StaticClass(), TEXT("IconeAusente"));
-		alternativa->SetText(FText::FromString(TEXT("?")));
-		alternativa->SetColorAndOpacity(FSlateColor(FLinearColor(0.85f, 0.85f, 0.82f, 1.0f)));
-		alternativa->SetJustification(ETextJustify::Center);
-		botao->SetContent(alternativa);
-	}
+	UTextBlock *nome = WidgetTree->ConstructWidget<UTextBlock>(UTextBlock::StaticClass(), TEXT("NomeItem"));
+	nome->SetText(item->ObterNomeItem());
+	nome->SetColorAndOpacity(FSlateColor(FLinearColor(0.90f, 0.88f, 0.80f, 1.0f)));
+	nome->SetJustification(ETextJustify::Center);
+	nome->SetAutoWrapText(true);
+
+	USizeBox *tamanho = WidgetTree->ConstructWidget<USizeBox>(USizeBox::StaticClass(), TEXT("TamanhoEntrada"));
+	tamanho->SetWidthOverride(84.0f);
+	tamanho->SetHeightOverride(84.0f);
+	tamanho->SetContent(nome);
+	botao->SetContent(tamanho);
 }
 
 void UItemInventarioEntrada::AoClicar() {

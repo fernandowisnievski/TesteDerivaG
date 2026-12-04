@@ -7,10 +7,13 @@
 #include "TelaInventario.generated.h"
 
 class ADocumento;
+class AVisualizadorItemInventario;
 class UInventario;
 class UBorder;
 class UButton;
 class UHorizontalBoxSlot;
+class UImage;
+class UTextureRenderTarget2D;
 class UTextBlock;
 class UVerticalBox;
 class UUniformGridPanel;
@@ -59,9 +62,19 @@ protected:
 	UPROPERTY(Transient)
 	UTextBlock *texto_botao_equipar = nullptr;
 
+	UPROPERTY(Transient)
+	UImage *imagem_previa_item = nullptr;
+
+	UPROPERTY(Transient)
+	UTextureRenderTarget2D *render_target_previa = nullptr;
+
+	UPROPERTY(Transient)
+	AVisualizadorItemInventario *visualizador_item = nullptr;
+
 	virtual void NativeOnInitialized() override;
 	void CriarInterfaceNativa();
 	void AtualizarDetalhes();
+	void AtualizarPrevia3D(AItem *item);
 
 	UFUNCTION()
 	void EquiparItemSelecionado();

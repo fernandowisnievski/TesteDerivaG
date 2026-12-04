@@ -39,6 +39,9 @@ public:
 	UFUNCTION(BlueprintPure, Category = "Item")
 	UTexture2D *ObterIconeInventario() const { return icone_inventario; }
 
+	UFUNCTION(BlueprintPure, Category = "Item|Apresentação")
+	UStaticMeshComponent *ObterMalhaItem() const { return mesh; }
+
 	UFUNCTION(BlueprintPure, Category = "Item|Inventário")
 	bool PodeEquiparNaMao() const { return bPodeEquiparNaMao; }
 

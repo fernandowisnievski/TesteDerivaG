@@ -8,18 +8,22 @@
 #include "Components/CanvasPanelSlot.h"
 #include "Components/HorizontalBox.h"
 #include "Components/HorizontalBoxSlot.h"
-#include "Components/HorizontalBoxSlot.h"
+#include "Components/Image.h"
 #include "Components/ScrollBox.h"
+#include "Components/SizeBox.h"
 #include "Components/TextBlock.h"
 #include "Components/VerticalBox.h"
 #include "Components/VerticalBoxSlot.h"
 #include "Components/UniformGridPanel.h"
 #include "Components/UniformGridSlot.h"
+#include "Engine/TextureRenderTarget2D.h"
+#include "Engine/World.h"
 #include "Inventario.h"
 #include "ItemInventarioEntrada.h"
 #include "MeuPlayerControl.h"
 #include "Jogador.h"
 #include "Pilha.h"
+#include "VisualizadorItemInventario.h"
 #include "documento.h"
 
 UTelaInventario::UTelaInventario(const FObjectInitializer &object_initializer)
@@ -57,7 +61,6 @@ void UTelaInventario::CriarInterfaceNativa() {
 		return;
 	UCanvasPanelSlot *slot_painel = canvas->AddChildToCanvas(painel);
 	if (slot_painel) {
-		// Janela responsiva: ocupa 60% da largura e 64% da altura da tela.
 		slot_painel->SetAnchors(FAnchors(0.20f, 0.18f, 0.80f, 0.82f));
 		slot_painel->SetOffsets(FMargin(0.0f));
 	}
@@ -135,6 +138,24 @@ void UTelaInventario::CriarInterfaceNativa() {
 	rotulo_detalhes->SetColorAndOpacity(FSlateColor(FLinearColor(0.82f, 0.85f, 0.82f, 1.0f)));
 	conteudo_detalhes->AddChildToVerticalBox(rotulo_detalhes);
 
+	render_target_previa = NewObject<UTextureRenderTarget2D>(this, TEXT("RenderTargetPreviaItem"));
+	render_target_previa->RenderTargetFormat = RTF_RGBA8;
+	render_target_previa->ClearColor = FLinearColor(0.025f, 0.032f, 0.035f, 1.0f);
+	render_target_previa->InitAutoFormat(512, 512);
+	render_target_previa->UpdateResourceImmediate(true);
+
+	USizeBox *moldura_previa = WidgetTree->ConstructWidget<USizeBox>(USizeBox::StaticClass(), TEXT("MolduraPrevia3D"));
+	moldura_previa->SetWidthOverride(220.0f);
+	moldura_previa->SetHeightOverride(220.0f);
+	imagem_previa_item = WidgetTree->ConstructWidget<UImage>(UImage::StaticClass(), TEXT("Previa3DItem"));
+	imagem_previa_item->SetBrushFromTexture(render_target_previa, false);
+	moldura_previa->SetContent(imagem_previa_item);
+	UVerticalBoxSlot *slot_previa = conteudo_detalhes->AddChildToVerticalBox(moldura_previa);
+	if (slot_previa) {
+		slot_previa->SetHorizontalAlignment(HAlign_Center);
+		slot_previa->SetPadding(FMargin(0.0f, 12.0f, 0.0f, 16.0f));
+	}
+
 	texto_nome_item = WidgetTree->ConstructWidget<UTextBlock>(UTextBlock::StaticClass(), TEXT("NomeItemSelecionado"));
 	texto_nome_item->SetText(FText::FromString(TEXT("Nenhum item selecionado")));
 	texto_nome_item->SetColorAndOpacity(FSlateColor(FLinearColor(0.94f, 0.84f, 0.62f, 1.0f)));
@@ -167,8 +188,6 @@ void UTelaInventario::CriarInterfaceNativa() {
 	texto_botao_equipar->SetJustification(ETextJustify::Center);
 	botao_equipar->SetContent(texto_botao_equipar);
 	botoes->AddChildToHorizontalBox(botao_equipar);
-
-
 }
 
 void UTelaInventario::AbrirInventario(UInventario *inventario_atual) {
@@ -201,12 +220,10 @@ void UTelaInventario::AbrirInventario(UInventario *inventario_atual) {
 		if (!entrada)
 			continue;
 		entrada->Configurar(item, this);
-		UUniformGridSlot *slot_entrada = lista_itens->AddChildToUniformGrid(entrada, indice_item / 3, indice_item % 3);
+		lista_itens->AddChildToUniformGrid(entrada, indice_item / 3, indice_item % 3);
 		++indice_item;
-
 	}
 
-	// Nenhum item é selecionado automaticamente: a lista começa ocupando todo o painel.
 	AtualizarDetalhes();
 }
 
@@ -214,6 +231,8 @@ void UTelaInventario::FecharInventario() {
 	FecharDocumento();
 	inventario = nullptr;
 	item_selecionado = nullptr;
+	if (IsValid(visualizador_item))
+		visualizador_item->SetActorHiddenInGame(true);
 }
 
 void UTelaInventario::AbrirDocumento(ADocumento *documento) {
@@ -241,6 +260,34 @@ void UTelaInventario::SelecionarItem(AItem *item) {
 	AtualizarDetalhes();
 }
 
+void UTelaInventario::AtualizarPrevia3D(AItem *item) {
+	if (!IsValid(item) || !item->ObterMalhaItem() || !item->ObterMalhaItem()->GetStaticMesh()) {
+		if (IsValid(visualizador_item))
+			visualizador_item->SetActorHiddenInGame(true);
+		return;
+	}
+
+	if (!render_target_previa || !GetWorld())
+		return;
+
+	if (!IsValid(visualizador_item)) {
+		FVector localizacao = FVector::ZeroVector;
+		if (APlayerController *controlador = GetOwningPlayer()) {
+			if (APawn *pawn = controlador->GetPawn())
+				localizacao = pawn->GetActorLocation() + FVector(0.0f, 0.0f, 10000.0f);
+		}
+		FActorSpawnParameters parametros;
+		parametros.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+		visualizador_item = GetWorld()->SpawnActor<AVisualizadorItemInventario>(
+			AVisualizadorItemInventario::StaticClass(), localizacao, FRotator::ZeroRotator, parametros);
+	}
+
+	if (IsValid(visualizador_item)) {
+		visualizador_item->SetActorHiddenInGame(false);
+		visualizador_item->Configurar(item->ObterMalhaItem(), render_target_previa);
+	}
+}
+
 void UTelaInventario::AtualizarDetalhes() {
 	if (!texto_nome_item || !texto_descricao_item || !texto_estado_item || !botao_equipar || !texto_botao_equipar)
 		return;
@@ -262,6 +309,7 @@ void UTelaInventario::AtualizarDetalhes() {
 	}
 
 	if (!mostrar_detalhes) {
+		AtualizarPrevia3D(nullptr);
 		texto_nome_item->SetText(FText::FromString(TEXT("Nenhum item selecionado")));
 		texto_descricao_item->SetText(FText::FromString(TEXT("Selecione um item na lista para ver sua descrição.")));
 		texto_estado_item->SetText(FText::GetEmpty());
@@ -270,6 +318,7 @@ void UTelaInventario::AtualizarDetalhes() {
 		return;
 	}
 
+	AtualizarPrevia3D(item_selecionado);
 	texto_nome_item->SetText(item_selecionado->ObterNomeItem());
 	const FText descricao = item_selecionado->ObterDescricaoItem();
 	texto_descricao_item->SetText(descricao.IsEmpty()
