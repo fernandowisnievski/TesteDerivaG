@@ -76,7 +76,10 @@ void AMeuPlayerController::AtualizarDicaInteracao()
 			: FText::FromString(TEXT("Trancada"));
 	} else dica = FText::FromString(TEXT("Abrir [E]"));
 	FVector2D posicao_tela;
-	const FVector posicao_mundo = porta->GetActorLocation() + FVector(0.0f, 0.0f, 110.0f);
+	FVector centro_trigger = porta->GetActorLocation();
+	if (const FVector* centro_registrado = centros_trigger_portas.Find(porta))
+		centro_trigger = *centro_registrado;
+	const FVector posicao_mundo = centro_trigger + FVector(0.0f, 0.0f, 25.0f);
 	if (ProjectWorldLocationToScreen(posicao_mundo, posicao_tela, true))
 		hub->AtualizarInteracao(dica, posicao_tela, true);
 	else hub->AtualizarInteracao(FText::GetEmpty(), FVector2D::ZeroVector, false);
@@ -162,13 +165,20 @@ void AMeuPlayerController::AtualizarItemNaMaoHUD()
 	} else hub->AtualizarItemNaMao(nullptr);
 }
 void AMeuPlayerController::AtualizarObjetivo(const FText& novo_objetivo) { if (hub) hub->AtualizarObjetivo(novo_objetivo); }
-void AMeuPlayerController::AdicionarPortasProximas(const TArray<APorta*>& novas_portas)
+void AMeuPlayerController::AdicionarPortasProximas(const TArray<APorta*>& novas_portas, const FVector& centro_trigger)
 {
-	for (APorta* porta : novas_portas) if (IsValid(porta)) portas_proximas.AddUnique(porta);
+	for (APorta* porta : novas_portas) {
+		if (!IsValid(porta)) continue;
+		portas_proximas.AddUnique(porta);
+		centros_trigger_portas.Add(porta, centro_trigger);
+	}
 }
 void AMeuPlayerController::RemoverPortasProximas(const TArray<APorta*>& portas_a_remover)
 {
-	for (APorta* porta : portas_a_remover) portas_proximas.Remove(porta);
+	for (APorta* porta : portas_a_remover) {
+		portas_proximas.Remove(porta);
+		centros_trigger_portas.Remove(porta);
+	}
 }
 void AMeuPlayerController::InteragirComPorta()
 {
