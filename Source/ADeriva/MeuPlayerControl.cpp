@@ -51,6 +51,16 @@ void AMeuPlayerController::AtualizarDicaInteracao()
 	parametros.AddIgnoredActor(this);
 	if (APawn* jogador = GetPawn()) parametros.AddIgnoredActor(jogador);
 	const bool atingiu = GetWorld() && GetWorld()->LineTraceSingleByChannel(resultado, origem, fim, ECC_Visibility, parametros);
+	AItem* item_no_cenario = atingiu ? Cast<AItem>(resultado.GetActor()) : nullptr;
+	if (IsValid(item_no_cenario)) {
+		FVector2D posicao_item;
+		const FVector ponto_item = item_no_cenario->GetActorLocation() + FVector(0.0f, 0.0f, 35.0f);
+		if (ProjectWorldLocationToScreen(ponto_item, posicao_item, true))
+			hub->AtualizarInteracao(FText::FromString(TEXT("Pegar [E]")), posicao_item, true);
+		else
+			hub->AtualizarInteracao(FText::GetEmpty(), FVector2D::ZeroVector, false);
+		return;
+	}
 	APorta* porta = atingiu ? Cast<APorta>(resultado.GetActor()) : nullptr;
 	if (!IsValid(porta) || !portas_proximas.Contains(porta)) {
 		hub->AtualizarInteracao(FText::GetEmpty(), FVector2D::ZeroVector, false);
@@ -166,6 +176,22 @@ void AMeuPlayerController::InteragirComPorta()
 	AJogador* jogador = Cast<AJogador>(GetPawn());
 	if (!IsValid(jogador)) return;
 	UInventario* inventario_jogador = jogador->ObterInventario();
+	if (!IsValid(inventario_jogador) || !GetWorld()) return;
+
+	FVector origem; FRotator rotacao;
+	GetPlayerViewPoint(origem, rotacao);
+	const FVector fim = origem + rotacao.Vector() * 450.0f;
+	FHitResult resultado;
+	FCollisionQueryParams parametros(SCENE_QUERY_STAT(PegarItem), true);
+	parametros.AddIgnoredActor(this);
+	parametros.AddIgnoredActor(jogador);
+	if (GetWorld()->LineTraceSingleByChannel(resultado, origem, fim, ECC_Visibility, parametros)) {
+		if (AItem* item_no_cenario = Cast<AItem>(resultado.GetActor())) {
+			inventario_jogador->AdicionarItem(item_no_cenario);
+			return;
+		}
+	}
+
 	for (int32 indice = portas_proximas.Num() - 1; indice >= 0; --indice) {
 		APorta* porta = portas_proximas[indice];
 		if (!IsValid(porta)) { portas_proximas.RemoveAt(indice); continue; }
