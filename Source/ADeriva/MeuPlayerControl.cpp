@@ -105,6 +105,7 @@ void AMeuPlayerController::SetupInputComponent()
 }
 void AMeuPlayerController::Pausar()
 {
+	if (inventario && inventario->IsInViewport()) return;
 	if (UGameplayStatics::IsGamePaused(this)) { Despausar(); return; }
 	if (!menu && classe_menu_pausa) menu = CreateWidget<UMenuPausa>(this, classe_menu_pausa);
 	if (!menu) { UE_LOG(LogTemp, Warning, TEXT("classe_menu_pausa nao foi definida no PlayerController.")); return; }
@@ -132,7 +133,9 @@ void AMeuPlayerController::AbrirInventario()
 			jogador->GetCharacterMovement()->StopMovementImmediately();
 	}
 	bShowMouseCursor = true;
-	SetInputMode(FInputModeUIOnly());
+	FInputModeGameAndUI modo_entrada;
+	modo_entrada.SetHideCursorDuringCapture(false);
+	SetInputMode(modo_entrada);
 }
 void AMeuPlayerController::FecharInventario()
 {
@@ -152,6 +155,7 @@ void AMeuPlayerController::MostrarTelaMorte()
 }
 void AMeuPlayerController::UsarItem()
 {
+	if (UGameplayStatics::IsGamePaused(this) || (inventario && inventario->IsInViewport())) return;
 	AJogador* jogador = Cast<AJogador>(GetPawn());
 	if (!IsValid(jogador)) return;
 	UInventario* inventario_jogador = jogador->ObterInventario();
