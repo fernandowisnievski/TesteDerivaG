@@ -6,14 +6,33 @@
 
 class AJogador;
 class UStaticMeshComponent;
+
 UCLASS()
 class ADERIVA_API AItem : public AActor {
 	GENERATED_BODY()
 protected:
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Chave")
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Item|Apresentação")
 	UStaticMeshComponent *mesh;
+
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Item|Apresentação")
+	FText nome_item;
+
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Item|Apresentação")
+	FTransform transform_na_mao = FTransform::Identity;
+
 public:
 	AItem() = default;
+
 	UFUNCTION(BlueprintCallable, Category = "Item")
 	virtual void UsarItem(AJogador *jogador = nullptr, AActor *ator = nullptr) {}
+
+	UFUNCTION(BlueprintPure, Category = "Item")
+	FText ObterNomeItem() const {
+		return nome_item.IsEmpty() ? GetClass()->GetDisplayNameText() : nome_item;
+	}
+
+	UFUNCTION(BlueprintPure, Category = "Item")
+	FTransform ObterTransformNaMao() const {
+		return transform_na_mao;
+	}
 };
