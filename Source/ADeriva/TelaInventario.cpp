@@ -19,6 +19,7 @@
 #include "Engine/World.h"
 #include "Inventario.h"
 #include "ItemInventarioEntrada.h"
+#include "DocumentoInventarioEntrada.h"
 #include "MeuPlayerControl.h"
 #include "Jogador.h"
 #include "Pilha.h"
@@ -119,8 +120,8 @@ void UTelaInventario::CriarInterfaceNativa() {
 	texto_aba_documentos->SetJustification(ETextJustify::Center);
 	botao_aba_itens->SetContent(texto_aba_itens);
 	botao_aba_documentos->SetContent(texto_aba_documentos);
-	botao_aba_itens->OnClicked.AddLambda([this]() { SelecionarAba(false); });
-	botao_aba_documentos->OnClicked.AddLambda([this]() { SelecionarAba(true); });
+	botao_aba_itens->OnClicked.AddDynamic(this, &UTelaInventario::AoClicarAbaItens);
+	botao_aba_documentos->OnClicked.AddDynamic(this, &UTelaInventario::AoClicarAbaDocumentos);
 	abas->AddChildToHorizontalBox(botao_aba_itens);
 	abas->AddChildToHorizontalBox(botao_aba_documentos);
 
@@ -227,6 +228,9 @@ void UTelaInventario::AbrirInventario(UInventario *inventario_atual) {
 	SelecionarAba(false);
 }
 
+void UTelaInventario::AoClicarAbaItens() { SelecionarAba(false); }
+void UTelaInventario::AoClicarAbaDocumentos() { SelecionarAba(true); }
+
 void UTelaInventario::SelecionarAba(bool documentos_ativos) {
 	bAbaDocumentos = documentos_ativos;
 	item_selecionado = nullptr;
@@ -274,14 +278,10 @@ void UTelaInventario::AtualizarListaAtual() {
 		}
 		for (ADocumento *documento : documentos_atuais) {
 			if (!IsValid(documento)) continue;
-			UButton *botao_documento = WidgetTree->ConstructWidget<UButton>(UButton::StaticClass());
-			UTextBlock *texto_documento = WidgetTree->ConstructWidget<UTextBlock>(UTextBlock::StaticClass());
-			texto_documento->SetText(documento->ObterTitulo());
-			texto_documento->SetColorAndOpacity(FSlateColor(FLinearColor(0.88f, 0.86f, 0.78f, 1.0f)));
-			botao_documento->SetContent(texto_documento);
-			botao_documento->SetBackgroundColor(FLinearColor(0.12f, 0.15f, 0.17f, 1.0f));
-			botao_documento->OnClicked.AddLambda([this, documento]() { SelecionarDocumento(documento); });
-			lista_itens->AddChildToWrapBox(botao_documento);
+			UDocumentoInventarioEntrada *entrada = CreateWidget<UDocumentoInventarioEntrada>(GetOwningPlayer(), UDocumentoInventarioEntrada::StaticClass());
+			if (!entrada) continue;
+			entrada->Configurar(documento, this);
+			lista_itens->AddChildToWrapBox(entrada);
 		}
 	}
 }

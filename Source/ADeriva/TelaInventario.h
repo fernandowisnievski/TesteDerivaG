@@ -13,6 +13,7 @@ class UBorder;
 class UButton;
 class UHorizontalBoxSlot;
 class UImage;
+class USizeBox;
 class UTextureRenderTarget2D;
 class UTextBlock;
 class UVerticalBox;
@@ -83,6 +84,9 @@ protected:
 	void AtualizarDetalhes();
 	void AtualizarListaAtual();
 	void SelecionarAba(bool documentos_ativos);
+
+	UFUNCTION() void AoClicarAbaItens();
+	UFUNCTION() void AoClicarAbaDocumentos();
 	void AtualizarPrevia3D(AItem *item);
 
 	UFUNCTION()
