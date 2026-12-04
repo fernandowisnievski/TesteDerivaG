@@ -196,8 +196,10 @@ void AMeuPlayerController::AtualizarHUD()
 	if (AJogador* jogador = Cast<AJogador>(GetPawn()))
 	{
 		hub->AtualizarBarraVida(jogador);
-		if (UInventario* inventario_jogador = jogador->ObterInventario())
+		if (UInventario* inventario_jogador = jogador->ObterInventario()) {
 			hub->AtualizarAtalhos(inventario_jogador->ObterItens());
+			hub->AtualizarItemNaMao(inventario_jogador->ObterItemNaMao());
+		}
 	}
 }
 
