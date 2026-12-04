@@ -10,6 +10,7 @@ class ADocumento;
 class UInventario;
 class UBorder;
 class UButton;
+class UHorizontalBoxSlot;
 class UTextBlock;
 class UVerticalBox;
 class UUniformGridPanel;
@@ -42,6 +43,15 @@ protected:
 
 	UPROPERTY(Transient)
 	UTextBlock *texto_lista_vazia = nullptr;
+
+	UPROPERTY(Transient)
+	UBorder *painel_detalhes = nullptr;
+
+	UPROPERTY(Transient)
+	UHorizontalBoxSlot *slot_lista_itens = nullptr;
+
+	UPROPERTY(Transient)
+	UHorizontalBoxSlot *slot_painel_detalhes = nullptr;
 
 	UPROPERTY(Transient)
 	UButton *botao_equipar = nullptr;

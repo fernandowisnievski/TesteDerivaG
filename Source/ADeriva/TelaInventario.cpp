@@ -8,6 +8,7 @@
 #include "Components/CanvasPanelSlot.h"
 #include "Components/HorizontalBox.h"
 #include "Components/HorizontalBoxSlot.h"
+#include "Components/HorizontalBoxSlot.h"
 #include "Components/ScrollBox.h"
 #include "Components/TextBlock.h"
 #include "Components/VerticalBox.h"
@@ -56,10 +57,9 @@ void UTelaInventario::CriarInterfaceNativa() {
 		return;
 	UCanvasPanelSlot *slot_painel = canvas->AddChildToCanvas(painel);
 	if (slot_painel) {
-		slot_painel->SetAnchors(FAnchors(0.5f, 0.5f, 0.5f, 0.5f));
-		slot_painel->SetAlignment(FVector2D(0.5f, 0.5f));
-		slot_painel->SetPosition(FVector2D::ZeroVector);
-		slot_painel->SetSize(FVector2D(900.0f, 570.0f));
+		// Janela responsiva: ocupa 60% da largura e 64% da altura da tela.
+		slot_painel->SetAnchors(FAnchors(0.20f, 0.18f, 0.80f, 0.82f));
+		slot_painel->SetOffsets(FMargin(0.0f));
 	}
 	painel->SetPadding(FMargin(26.0f));
 	painel->SetBrushColor(FLinearColor(0.025f, 0.035f, 0.042f, 0.84f));
@@ -89,10 +89,10 @@ void UTelaInventario::CriarInterfaceNativa() {
 	UBorder *painel_lista = WidgetTree->ConstructWidget<UBorder>(UBorder::StaticClass(), TEXT("PainelListaItens"));
 	painel_lista->SetPadding(FMargin(14.0f));
 	painel_lista->SetBrushColor(FLinearColor(0.045f, 0.058f, 0.064f, 0.88f));
-	UHorizontalBoxSlot *slot_lista = colunas->AddChildToHorizontalBox(painel_lista);
-	if (slot_lista) {
-		slot_lista->SetSize(FSlateChildSize(ESlateSizeRule::Fill));
-		slot_lista->SetPadding(FMargin(0.0f, 0.0f, 10.0f, 0.0f));
+	slot_lista_itens = colunas->AddChildToHorizontalBox(painel_lista);
+	if (slot_lista_itens) {
+		slot_lista_itens->SetSize(FSlateChildSize(ESlateSizeRule::Fill, 1.0f));
+		slot_lista_itens->SetPadding(FMargin(0.0f, 0.0f, 10.0f, 0.0f));
 	}
 
 	UVerticalBox *conteudo_lista = WidgetTree->ConstructWidget<UVerticalBox>(UVerticalBox::StaticClass(), TEXT("ConteudoLista"));
@@ -113,14 +113,15 @@ void UTelaInventario::CriarInterfaceNativa() {
 	lista_itens = WidgetTree->ConstructWidget<UUniformGridPanel>(UUniformGridPanel::StaticClass(), TEXT("ListaItens"));
 	rolagem->AddChild(lista_itens);
 
-	UBorder *painel_detalhes = WidgetTree->ConstructWidget<UBorder>(UBorder::StaticClass(), TEXT("PainelDetalhes"));
+	painel_detalhes = WidgetTree->ConstructWidget<UBorder>(UBorder::StaticClass(), TEXT("PainelDetalhes"));
 	painel_detalhes->SetPadding(FMargin(22.0f));
 	painel_detalhes->SetBrushColor(FLinearColor(0.04f, 0.05f, 0.055f, 0.88f));
-	UHorizontalBoxSlot *slot_detalhes = colunas->AddChildToHorizontalBox(painel_detalhes);
-	if (slot_detalhes) {
-		slot_detalhes->SetSize(FSlateChildSize(ESlateSizeRule::Fill));
-		slot_detalhes->SetPadding(FMargin(10.0f, 0.0f, 0.0f, 0.0f));
+	slot_painel_detalhes = colunas->AddChildToHorizontalBox(painel_detalhes);
+	if (slot_painel_detalhes) {
+		slot_painel_detalhes->SetSize(FSlateChildSize(ESlateSizeRule::Fill, 4.0f));
+		slot_painel_detalhes->SetPadding(FMargin(10.0f, 0.0f, 0.0f, 0.0f));
 	}
+	painel_detalhes->SetVisibility(ESlateVisibility::Collapsed);
 
 	UVerticalBox *conteudo_detalhes = WidgetTree->ConstructWidget<UVerticalBox>(UVerticalBox::StaticClass(), TEXT("ConteudoDetalhes"));
 	painel_detalhes->SetContent(conteudo_detalhes);
@@ -153,6 +154,7 @@ void UTelaInventario::CriarInterfaceNativa() {
 		slot_botoes->SetHorizontalAlignment(HAlign_Right);
 
 	botao_equipar = WidgetTree->ConstructWidget<UButton>(UButton::StaticClass(), TEXT("BotaoEquipar"));
+	botao_equipar->SetVisibility(ESlateVisibility::Collapsed);
 	botao_equipar->SetBackgroundColor(FLinearColor(0.24f, 0.31f, 0.25f, 1.0f));
 	botao_equipar->OnClicked.AddDynamic(this, &UTelaInventario::EquiparItemSelecionado);
 	texto_botao_equipar = WidgetTree->ConstructWidget<UTextBlock>(UTextBlock::StaticClass(), TEXT("TextoEquipar"));
@@ -208,18 +210,9 @@ void UTelaInventario::AbrirInventario(UInventario *inventario_atual) {
 		UUniformGridSlot *slot_entrada = lista_itens->AddChildToUniformGrid(entrada, indice_item / 3, indice_item % 3);
 		++indice_item;
 
-		if (item == inventario->ObterItemNaMao())
-			item_selecionado = item;
 	}
 
-	if (!IsValid(item_selecionado)) {
-		for (AItem *item : itens_atuais) {
-			if (IsValid(item)) {
-				item_selecionado = item;
-				break;
-			}
-		}
-	}
+	// Nenhum item é selecionado automaticamente: a lista começa ocupando todo o painel.
 	AtualizarDetalhes();
 }
 
@@ -258,7 +251,17 @@ void UTelaInventario::AtualizarDetalhes() {
 	if (!texto_nome_item || !texto_descricao_item || !texto_estado_item || !botao_equipar || !texto_botao_equipar)
 		return;
 
-	if (!IsValid(item_selecionado) || !IsValid(inventario)) {
+	const bool mostrar_detalhes = IsValid(item_selecionado) && IsValid(inventario);
+	if (painel_detalhes)
+		painel_detalhes->SetVisibility(mostrar_detalhes ? ESlateVisibility::Visible : ESlateVisibility::Collapsed);
+	if (botao_equipar)
+		botao_equipar->SetVisibility(mostrar_detalhes ? ESlateVisibility::Visible : ESlateVisibility::Collapsed);
+	if (slot_lista_itens)
+		slot_lista_itens->SetSize(FSlateChildSize(ESlateSizeRule::Fill, mostrar_detalhes ? 6.0f : 1.0f));
+	if (slot_painel_detalhes)
+		slot_painel_detalhes->SetSize(FSlateChildSize(ESlateSizeRule::Fill, 4.0f));
+
+	if (!mostrar_detalhes) {
 		texto_nome_item->SetText(FText::FromString(TEXT("Nenhum item selecionado")));
 		texto_descricao_item->SetText(FText::FromString(TEXT("Selecione um item na lista para ver sua descrição.")));
 		texto_estado_item->SetText(FText::GetEmpty());
