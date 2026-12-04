@@ -153,11 +153,11 @@ void UTelaInventario::CriarInterfaceNativa() {
 	botao_equipar = WidgetTree->ConstructWidget<UButton>(UButton::StaticClass(), TEXT("BotaoEquipar"));
 	botao_equipar->SetBackgroundColor(FLinearColor(0.24f, 0.31f, 0.25f, 1.0f));
 	botao_equipar->OnClicked.AddDynamic(this, &UTelaInventario::EquiparItemSelecionado);
-	UTextBlock *texto_equipar = WidgetTree->ConstructWidget<UTextBlock>(UTextBlock::StaticClass(), TEXT("TextoEquipar"));
-	texto_equipar->SetText(FText::FromString(TEXT("Equipar item")));
-	texto_equipar->SetColorAndOpacity(FSlateColor(FLinearColor::White));
-	texto_equipar->SetJustification(ETextJustify::Center);
-	botao_equipar->SetContent(texto_equipar);
+	texto_botao_equipar = WidgetTree->ConstructWidget<UTextBlock>(UTextBlock::StaticClass(), TEXT("TextoEquipar"));
+	texto_botao_equipar->SetText(FText::FromString(TEXT("Equipar item")));
+	texto_botao_equipar->SetColorAndOpacity(FSlateColor(FLinearColor::White));
+	texto_botao_equipar->SetJustification(ETextJustify::Center);
+	botao_equipar->SetContent(texto_botao_equipar);
 	botoes->AddChildToHorizontalBox(botao_equipar);
 
 	UButton *botao_fechar = WidgetTree->ConstructWidget<UButton>(UButton::StaticClass(), TEXT("BotaoFechar"));

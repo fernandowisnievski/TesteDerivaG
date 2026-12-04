@@ -52,7 +52,7 @@ void UInventario::RemoverItem(AItem *item) {
 	itens.Remove(item);
 	if (!era_item_na_mao) return;
 	item_na_mao = nullptr;
-	for (AItem *proximo_item : itens) if (IsValid(proximo_item)) { TrocarItemMao(proximo_item); break; }
+	for (AItem *proximo_item : itens) if (IsValid(proximo_item) && proximo_item->PodeEquiparNaMao()) { TrocarItemMao(proximo_item); break; }
 	if (!IsValid(item_na_mao)) {
 		if (AJogador *jogador = Cast<AJogador>(GetOwner()))
 			if (AMeuPlayerController *controlador = Cast<AMeuPlayerController>(jogador->GetController()))
