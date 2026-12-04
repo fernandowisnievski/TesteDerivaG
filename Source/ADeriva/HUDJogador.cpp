@@ -27,10 +27,8 @@ void UHUDJogador::CriarHUDNativo() {
 	UCanvasPanel *canvas = WidgetTree->ConstructWidget<UCanvasPanel>(UCanvasPanel::StaticClass(), TEXT("HUDCanvas"));
 	if (!canvas)
 		return;
-
 	WidgetTree->RootWidget = canvas;
 
-	// Vida discreta no canto superior esquerdo.
 	BarraVida = WidgetTree->ConstructWidget<UProgressBar>(UProgressBar::StaticClass(), TEXT("BarraVida"));
 	if (BarraVida) {
 		UCanvasPanelSlot *slot_vida = canvas->AddChildToCanvas(BarraVida);
@@ -43,7 +41,6 @@ void UHUDJogador::CriarHUDNativo() {
 		BarraVida->SetFillColorAndOpacity(FLinearColor(0.18f, 0.58f, 0.32f, 1.0f));
 	}
 
-	// O nome só aparece temporariamente após selecionar um item.
 	texto_item_na_mao = WidgetTree->ConstructWidget<UTextBlock>(UTextBlock::StaticClass(), TEXT("TextoItemNaMao"));
 	if (texto_item_na_mao) {
 		UCanvasPanelSlot *slot_item = canvas->AddChildToCanvas(texto_item_na_mao);
@@ -57,20 +54,30 @@ void UHUDJogador::CriarHUDNativo() {
 		texto_item_na_mao->SetColorAndOpacity(FSlateColor(FLinearColor(0.88f, 0.88f, 0.82f, 1.0f)));
 		texto_item_na_mao->SetVisibility(ESlateVisibility::Collapsed);
 	}
+
+	texto_interacao = WidgetTree->ConstructWidget<UTextBlock>(UTextBlock::StaticClass(), TEXT("TextoInteracao"));
+	if (texto_interacao) {
+		slot_interacao = canvas->AddChildToCanvas(texto_interacao);
+		if (slot_interacao) {
+			slot_interacao->SetAnchors(FAnchors(0.0f, 0.0f, 0.0f, 0.0f));
+			slot_interacao->SetSize(FVector2D(220.0f, 30.0f));
+			slot_interacao->SetAlignment(FVector2D(0.5f, 1.0f));
+		}
+		texto_interacao->SetJustification(ETextJustify::Center);
+		texto_interacao->SetColorAndOpacity(FSlateColor(FLinearColor(0.92f, 0.9f, 0.82f, 1.0f)));
+		texto_interacao->SetVisibility(ESlateVisibility::Collapsed);
+	}
 }
 
 void UHUDJogador::AtualizarBarraVida(APawn *jogador) {
 	AJogador *jogador_cast = Cast<AJogador>(jogador);
-	if (!BarraVida || !IsValid(jogador_cast))
-		return;
-
+	if (!BarraVida || !IsValid(jogador_cast)) return;
 	const float vida_maxima = FMath::Max(1.0f, jogador_cast->ObterVidaMaxima());
 	const float percentual = FMath::Clamp(jogador_cast->ObterVida() / vida_maxima, 0.0f, 1.0f);
 	BarraVida->SetPercent(percentual);
 }
 
 void UHUDJogador::AtualizarObjetivo(const FText &novo_objetivo) {
-	// Objetivos ficam fora da HUD principal para manter a tela limpa.
 	objetivo = novo_objetivo;
 }
 
@@ -84,21 +91,25 @@ void UHUDJogador::OcultarNomeItem() {
 }
 
 void UHUDJogador::AtualizarItemNaMao(AItem *item) {
-	if (!texto_item_na_mao)
-		return;
-
-	if (GetWorld())
-		GetWorld()->GetTimerManager().ClearTimer(timer_nome_item);
-
+	if (!texto_item_na_mao) return;
+	if (GetWorld()) GetWorld()->GetTimerManager().ClearTimer(timer_nome_item);
 	if (!IsValid(item)) {
 		OcultarNomeItem();
 		return;
 	}
-
 	texto_item_na_mao->SetText(item->ObterNomeItem());
 	texto_item_na_mao->SetVisibility(ESlateVisibility::HitTestInvisible);
-
 	if (GetWorld())
-		GetWorld()->GetTimerManager().SetTimer(
-			timer_nome_item, this, &UHUDJogador::OcultarNomeItem, 2.0f, false);
+		GetWorld()->GetTimerManager().SetTimer(timer_nome_item, this, &UHUDJogador::OcultarNomeItem, 2.0f, false);
+}
+
+void UHUDJogador::AtualizarInteracao(const FText &texto, const FVector2D &posicao_tela, bool visivel) {
+	if (!texto_interacao || !slot_interacao) return;
+	if (!visivel) {
+		texto_interacao->SetVisibility(ESlateVisibility::Collapsed);
+		return;
+	}
+	texto_interacao->SetText(texto);
+	slot_interacao->SetPosition(posicao_tela);
+	texto_interacao->SetVisibility(ESlateVisibility::HitTestInvisible);
 }
