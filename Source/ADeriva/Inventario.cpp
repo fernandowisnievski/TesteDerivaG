@@ -82,8 +82,10 @@ void UInventario::DroparItem(AItem *item) {
 			}
 		}
 		if (!IsValid(item_na_mao)) {
-			if (AMeuPlayerController *controlador = Cast<AMeuPlayerController>(GetOwner() ? GetOwner()->GetInstigatorController() : nullptr))
-				controlador->AtualizarHUD();
+			if (AJogador *jogador = Cast<AJogador>(GetOwner())) {
+				if (AMeuPlayerController *controlador = Cast<AMeuPlayerController>(jogador->GetController()))
+					controlador->AtualizarHUD();
+			}
 		}
 	}
 }
@@ -102,8 +104,10 @@ void UInventario::RemoverItem(AItem *item) {
 		}
 	}
 	if (!IsValid(item_na_mao)) {
-		if (AMeuPlayerController *controlador = Cast<AMeuPlayerController>(GetOwner() ? GetOwner()->GetInstigatorController() : nullptr))
-			controlador->AtualizarHUD();
+		if (AJogador *jogador = Cast<AJogador>(GetOwner())) {
+			if (AMeuPlayerController *controlador = Cast<AMeuPlayerController>(jogador->GetController()))
+				controlador->AtualizarHUD();
+		}
 	}
 }
 
