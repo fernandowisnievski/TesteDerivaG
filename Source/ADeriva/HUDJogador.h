@@ -6,6 +6,7 @@
 #include "HUDJogador.generated.h"
 
 class APawn;
+class UCanvasPanelSlot;
 class UProgressBar;
 class UTextBlock;
 
@@ -17,6 +18,10 @@ protected:
 	UProgressBar *BarraVida = nullptr;
 	UPROPERTY(Transient)
 	UTextBlock *texto_item_na_mao = nullptr;
+	UPROPERTY(Transient)
+	UTextBlock *texto_interacao = nullptr;
+	UPROPERTY(Transient)
+	UCanvasPanelSlot *slot_interacao = nullptr;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "HUDJogador")
 	FText objetivo;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "HUDJogador")
@@ -36,4 +41,6 @@ public:
 	void AtualizarAtalhos(const TArray<AItem *> &novos_atalhos);
 	UFUNCTION(BlueprintCallable, Category = "HUDJogador")
 	void AtualizarItemNaMao(AItem *item);
+	UFUNCTION(BlueprintCallable, Category = "HUDJogador")
+	void AtualizarInteracao(const FText &texto, const FVector2D &posicao_tela, bool visivel);
 };
