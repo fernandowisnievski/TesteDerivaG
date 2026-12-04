@@ -29,15 +29,19 @@ void AMeuPlayerController::BeginPlay()
 	Super::BeginPlay();
 	bShowMouseCursor = false;
 
-	if (classe_hub)
+	// Se nenhuma classe de HUD foi configurada no editor, usa a classe C++ nativa.
+	const TSubclassOf<UHUDJogador> classe_hud_ativa =
+		classe_hub ? classe_hub : UHUDJogador::StaticClass();
+
+	hub = CreateWidget<UHUDJogador>(this, classe_hud_ativa);
+	if (hub)
 	{
-		hub = CreateWidget<UHUDJogador>(this, classe_hub);
-		if (hub)
-			hub->AddToViewport();
+		hub->AddToViewport();
+		UE_LOG(LogTemp, Log, TEXT("HUD do jogador criada e adicionada ao viewport."));
 	}
 	else
 	{
-		UE_LOG(LogTemp, Warning, TEXT("classe_hub nao foi definida no PlayerController."));
+		UE_LOG(LogTemp, Error, TEXT("Falha ao criar a HUD do jogador."));
 	}
 
 	AtualizarHUD();
