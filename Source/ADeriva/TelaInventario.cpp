@@ -61,7 +61,7 @@ void UTelaInventario::CriarInterfaceNativa() {
 	painel->SetBrushColor(FLinearColor(0.055f, 0.075f, 0.085f, 0.98f));
 
 	UVerticalBox *conteudo = WidgetTree->ConstructWidget<UVerticalBox>(UVerticalBox::StaticClass(), TEXT("ConteudoInventario"));
-	painel->AddChild(conteudo);
+	painel->SetContent(conteudo);
 
 	UTextBlock *titulo = WidgetTree->ConstructWidget<UTextBlock>(UTextBlock::StaticClass(), TEXT("TituloInventario"));
 	titulo->SetText(FText::FromString(TEXT("INVENTÁRIO")));
@@ -92,7 +92,7 @@ void UTelaInventario::CriarInterfaceNativa() {
 	}
 
 	UVerticalBox *conteudo_lista = WidgetTree->ConstructWidget<UVerticalBox>(UVerticalBox::StaticClass(), TEXT("ConteudoLista"));
-	painel_lista->AddChild(conteudo_lista);
+	painel_lista->SetContent(conteudo_lista);
 
 	UTextBlock *titulo_lista = WidgetTree->ConstructWidget<UTextBlock>(UTextBlock::StaticClass(), TEXT("TituloLista"));
 	titulo_lista->SetText(FText::FromString(TEXT("ITENS COLETADOS")));
@@ -119,7 +119,7 @@ void UTelaInventario::CriarInterfaceNativa() {
 	}
 
 	UVerticalBox *conteudo_detalhes = WidgetTree->ConstructWidget<UVerticalBox>(UVerticalBox::StaticClass(), TEXT("ConteudoDetalhes"));
-	painel_detalhes->AddChild(conteudo_detalhes);
+	painel_detalhes->SetContent(conteudo_detalhes);
 
 	UTextBlock *rotulo_detalhes = WidgetTree->ConstructWidget<UTextBlock>(UTextBlock::StaticClass(), TEXT("RotuloDetalhes"));
 	rotulo_detalhes->SetText(FText::FromString(TEXT("DETALHES DO ITEM")));
@@ -155,7 +155,7 @@ void UTelaInventario::CriarInterfaceNativa() {
 	texto_equipar->SetText(FText::FromString(TEXT("Equipar item")));
 	texto_equipar->SetColorAndOpacity(FSlateColor(FLinearColor::White));
 	texto_equipar->SetJustification(ETextJustify::Center);
-	botao_equipar->AddChild(texto_equipar);
+	botao_equipar->SetContent(texto_equipar);
 	botoes->AddChildToHorizontalBox(botao_equipar);
 
 	UButton *botao_fechar = WidgetTree->ConstructWidget<UButton>(UButton::StaticClass(), TEXT("BotaoFechar"));
@@ -165,7 +165,7 @@ void UTelaInventario::CriarInterfaceNativa() {
 	texto_fechar->SetText(FText::FromString(TEXT("Fechar")));
 	texto_fechar->SetColorAndOpacity(FSlateColor(FLinearColor::White));
 	texto_fechar->SetJustification(ETextJustify::Center);
-	botao_fechar->AddChild(texto_fechar);
+	botao_fechar->SetContent(texto_fechar);
 	UHorizontalBoxSlot *slot_fechar = botoes->AddChildToHorizontalBox(botao_fechar);
 	if (slot_fechar)
 		slot_fechar->SetPadding(FMargin(12.0f, 0.0f, 0.0f, 0.0f));
