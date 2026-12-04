@@ -80,8 +80,11 @@ void AMeuPlayerController::AtualizarDicaInteracao()
 	if (const FVector* centro_registrado = centros_trigger_portas.Find(porta))
 		centro_trigger = *centro_registrado;
 	const FVector posicao_mundo = centro_trigger + FVector(0.0f, 0.0f, 25.0f);
-	if (ProjectWorldLocationToScreen(posicao_mundo, posicao_tela, true))
+	if (ProjectWorldLocationToScreen(posicao_mundo, posicao_tela, true)) {
+		// Desloca a dica um pouco para a direita para aproximá-la do centro visual da tela.
+		posicao_tela.X += 45.0f;
 		hub->AtualizarInteracao(dica, posicao_tela, true);
+	}
 	else hub->AtualizarInteracao(FText::GetEmpty(), FVector2D::ZeroVector, false);
 }
 void AMeuPlayerController::SetupInputComponent()
