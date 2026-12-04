@@ -8,6 +8,8 @@
 #include "Components/TextBlock.h"
 #include "GameFramework/Pawn.h"
 #include "Jogador.h"
+#include "Engine/World.h"
+#include "TimerManager.h"
 
 UHUDJogador::UHUDJogador(const FObjectInitializer &object_initializer)
 	: Super(object_initializer) {
@@ -28,34 +30,20 @@ void UHUDJogador::CriarHUDNativo() {
 
 	WidgetTree->RootWidget = canvas;
 
-	// Barra de vida no canto superior esquerdo.
+	// Vida discreta no canto superior esquerdo.
 	BarraVida = WidgetTree->ConstructWidget<UProgressBar>(UProgressBar::StaticClass(), TEXT("BarraVida"));
 	if (BarraVida) {
 		UCanvasPanelSlot *slot_vida = canvas->AddChildToCanvas(BarraVida);
 		if (slot_vida) {
 			slot_vida->SetAnchors(FAnchors(0.0f, 0.0f, 0.0f, 0.0f));
 			slot_vida->SetPosition(FVector2D(30.0f, 30.0f));
-			slot_vida->SetSize(FVector2D(220.0f, 18.0f));
+			slot_vida->SetSize(FVector2D(190.0f, 12.0f));
 		}
 		BarraVida->SetPercent(1.0f);
+		BarraVida->SetFillColorAndOpacity(FLinearColor(0.18f, 0.58f, 0.32f, 1.0f));
 	}
 
-	// Objetivo no centro da parte superior.
-	texto_objetivo = WidgetTree->ConstructWidget<UTextBlock>(UTextBlock::StaticClass(), TEXT("TextoObjetivo"));
-	if (texto_objetivo) {
-		UCanvasPanelSlot *slot_objetivo = canvas->AddChildToCanvas(texto_objetivo);
-		if (slot_objetivo) {
-			slot_objetivo->SetAnchors(FAnchors(0.5f, 0.0f, 0.5f, 0.0f));
-			slot_objetivo->SetAlignment(FVector2D(0.5f, 0.0f));
-			slot_objetivo->SetPosition(FVector2D(0.0f, 28.0f));
-			slot_objetivo->SetSize(FVector2D(600.0f, 36.0f));
-		}
-		texto_objetivo->SetText(objetivo);
-		texto_objetivo->SetJustification(ETextJustify::Center);
-		texto_objetivo->SetColorAndOpacity(FSlateColor(FLinearColor::White));
-	}
-
-	// Nome do item equipado, centralizado próximo à parte inferior.
+	// O nome só aparece temporariamente após selecionar um item.
 	texto_item_na_mao = WidgetTree->ConstructWidget<UTextBlock>(UTextBlock::StaticClass(), TEXT("TextoItemNaMao"));
 	if (texto_item_na_mao) {
 		UCanvasPanelSlot *slot_item = canvas->AddChildToCanvas(texto_item_na_mao);
@@ -63,11 +51,11 @@ void UHUDJogador::CriarHUDNativo() {
 			slot_item->SetAnchors(FAnchors(0.5f, 1.0f, 0.5f, 1.0f));
 			slot_item->SetAlignment(FVector2D(0.5f, 1.0f));
 			slot_item->SetPosition(FVector2D(0.0f, -72.0f));
-			slot_item->SetSize(FVector2D(360.0f, 40.0f));
+			slot_item->SetSize(FVector2D(360.0f, 32.0f));
 		}
-		texto_item_na_mao->SetText(FText::FromString(TEXT("Mão vazia")));
 		texto_item_na_mao->SetJustification(ETextJustify::Center);
-		texto_item_na_mao->SetColorAndOpacity(FSlateColor(FLinearColor::White));
+		texto_item_na_mao->SetColorAndOpacity(FSlateColor(FLinearColor(0.88f, 0.88f, 0.82f, 1.0f)));
+		texto_item_na_mao->SetVisibility(ESlateVisibility::Collapsed);
 	}
 }
 
@@ -82,18 +70,35 @@ void UHUDJogador::AtualizarBarraVida(APawn *jogador) {
 }
 
 void UHUDJogador::AtualizarObjetivo(const FText &novo_objetivo) {
+	// Objetivos ficam fora da HUD principal para manter a tela limpa.
 	objetivo = novo_objetivo;
-	if (texto_objetivo)
-		texto_objetivo->SetText(objetivo);
 }
 
 void UHUDJogador::AtualizarAtalhos(const TArray<AItem *> &novos_atalhos) {
 	atalhos = novos_atalhos;
 }
 
+void UHUDJogador::OcultarNomeItem() {
+	if (texto_item_na_mao)
+		texto_item_na_mao->SetVisibility(ESlateVisibility::Collapsed);
+}
+
 void UHUDJogador::AtualizarItemNaMao(AItem *item) {
 	if (!texto_item_na_mao)
 		return;
 
-	texto_item_na_mao->SetText(IsValid(item) ? item->ObterNomeItem() : FText::FromString(TEXT("Mão vazia")));
+	if (GetWorld())
+		GetWorld()->GetTimerManager().ClearTimer(timer_nome_item);
+
+	if (!IsValid(item)) {
+		OcultarNomeItem();
+		return;
+	}
+
+	texto_item_na_mao->SetText(item->ObterNomeItem());
+	texto_item_na_mao->SetVisibility(ESlateVisibility::HitTestInvisible);
+
+	if (GetWorld())
+		GetWorld()->GetTimerManager().SetTimer(
+			timer_nome_item, this, &UHUDJogador::OcultarNomeItem, 2.0f, false);
 }
