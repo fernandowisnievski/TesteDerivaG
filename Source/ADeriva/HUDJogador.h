@@ -2,45 +2,32 @@
 #pragma once
 #include "CoreMinimal.h"
 #include "Blueprint/UserWidget.h"
+#include "TimerManager.h"
 #include "Item.h"
 #include "HUDJogador.generated.h"
-
 class APawn;
 class UCanvasPanelSlot;
 class UProgressBar;
 class UTextBlock;
-
 UCLASS()
 class ADERIVA_API UHUDJogador : public UUserWidget {
 	GENERATED_BODY()
 protected:
-	UPROPERTY(Transient)
-	UProgressBar *BarraVida = nullptr;
-	UPROPERTY(Transient)
-	UTextBlock *texto_item_na_mao = nullptr;
-	UPROPERTY(Transient)
-	UTextBlock *texto_interacao = nullptr;
-	UPROPERTY(Transient)
-	UCanvasPanelSlot *slot_interacao = nullptr;
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "HUDJogador")
-	FText objetivo;
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "HUDJogador")
-	TArray<AItem *> atalhos;
+	UPROPERTY(Transient) UProgressBar *BarraVida = nullptr;
+	UPROPERTY(Transient) UTextBlock *texto_item_na_mao = nullptr;
+	UPROPERTY(Transient) UTextBlock *texto_interacao = nullptr;
+	UPROPERTY(Transient) UCanvasPanelSlot *slot_interacao = nullptr;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "HUDJogador") FText objetivo;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "HUDJogador") TArray<AItem *> atalhos;
 	FTimerHandle timer_nome_item;
-
 	virtual void NativeOnInitialized() override;
 	void CriarHUDNativo();
 	void OcultarNomeItem();
 public:
 	UHUDJogador(const FObjectInitializer &ObjectInitializer);
-	UFUNCTION(BlueprintCallable, Category = "HUDJogador")
-	void AtualizarBarraVida(APawn* Jogador);
-	UFUNCTION(BlueprintCallable, Category = "HUDJogador")
-	void AtualizarObjetivo(const FText &novo_objetivo);
-	UFUNCTION(BlueprintCallable, Category = "HUDJogador")
-	void AtualizarAtalhos(const TArray<AItem *> &novos_atalhos);
-	UFUNCTION(BlueprintCallable, Category = "HUDJogador")
-	void AtualizarItemNaMao(AItem *item);
-	UFUNCTION(BlueprintCallable, Category = "HUDJogador")
-	void AtualizarInteracao(const FText &texto, const FVector2D &posicao_tela, bool visivel);
+	UFUNCTION(BlueprintCallable, Category = "HUDJogador") void AtualizarBarraVida(APawn* Jogador);
+	UFUNCTION(BlueprintCallable, Category = "HUDJogador") void AtualizarObjetivo(const FText &novo_objetivo);
+	UFUNCTION(BlueprintCallable, Category = "HUDJogador") void AtualizarAtalhos(const TArray<AItem *> &novos_atalhos);
+	UFUNCTION(BlueprintCallable, Category = "HUDJogador") void AtualizarItemNaMao(AItem *item);
+	UFUNCTION(BlueprintCallable, Category = "HUDJogador") void AtualizarInteracao(const FText &texto, const FVector2D &posicao_tela, bool visivel);
 };
