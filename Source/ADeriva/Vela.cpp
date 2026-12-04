@@ -1,11 +1,5 @@
-<<<<<<< HEAD:Source/ADeriva/Vela.cpp
-// Essa é a implementação da classe das velas.
-=======
-﻿// Essa é a implementação da classe das velas.
-#include "CoreMinimal.h"
->>>>>>> 88af2142a40fa5bec3fa877762c10820b3e3895d:source/Vela.cpp
+// Implementação da classe das velas.
 #include "Vela.h"
-#include "CoreMinimal.h"
 #include "Components/StaticMeshComponent.h"
 
 AVela::AVela() {

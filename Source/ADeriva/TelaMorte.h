@@ -2,7 +2,7 @@
 #pragma once
 #include "CoreMinimal.h"
 #include "Blueprint/UserWidget.h"
-#include "tela_morte.generated.h"
+#include "TelaMorte.generated.h"
 
 class UMenuInicial;
 UCLASS()
