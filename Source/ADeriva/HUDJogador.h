@@ -15,6 +15,8 @@ class ADERIVA_API UHUDJogador : public UUserWidget {
 	GENERATED_BODY()
 protected:
 	UPROPERTY(Transient) UProgressBar *BarraVida = nullptr;
+	UPROPERTY(Transient) UProgressBar *BarraBateriaLanterna = nullptr;
+	UPROPERTY(Transient) UTextBlock *texto_bateria_lanterna = nullptr;
 	UPROPERTY(Transient) UTextBlock *texto_item_na_mao = nullptr;
 	UPROPERTY(Transient) UTextBlock *texto_descricao_item = nullptr;
 	UPROPERTY(Transient) UTextBlock *texto_interacao = nullptr;
@@ -29,6 +31,7 @@ protected:
 public:
 	UHUDJogador(const FObjectInitializer &ObjectInitializer);
 	UFUNCTION(BlueprintCallable, Category = "HUDJogador") void AtualizarBarraVida(APawn* Jogador);
+	UFUNCTION(BlueprintCallable, Category = "HUDJogador") void AtualizarBateriaLanterna(float bateria, float bateria_maxima, bool ligada);
 	UFUNCTION(BlueprintCallable, Category = "HUDJogador") void AtualizarObjetivo(const FText &novo_objetivo);
 	UFUNCTION(BlueprintCallable, Category = "HUDJogador") void AtualizarAtalhos(const TArray<AItem *> &novos_atalhos);
 	UFUNCTION(BlueprintCallable, Category = "HUDJogador") void AtualizarItemNaMao(AItem *item);

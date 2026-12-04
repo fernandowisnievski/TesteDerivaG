@@ -159,10 +159,17 @@ void AMeuPlayerController::AtualizarHUD()
 	if (!hub) return;
 	if (AJogador* jogador = Cast<AJogador>(GetPawn())) {
 		hub->AtualizarBarraVida(jogador);
+		AtualizarBateriaLanternaHUD();
 		if (UInventario* inventario_jogador = jogador->ObterInventario()) {
 			hub->AtualizarAtalhos(inventario_jogador->ObterItens());
 		}
 	}
+}
+void AMeuPlayerController::AtualizarBateriaLanternaHUD()
+{
+	if (!hub) return;
+	if (AJogador* jogador = Cast<AJogador>(GetPawn()))
+		hub->AtualizarBateriaLanterna(jogador->ObterBateriaLanterna(), jogador->ObterBateriaLanternaMaxima(), jogador->EstaLanternaLigada());
 }
 void AMeuPlayerController::AtualizarItemNaMaoHUD()
 {

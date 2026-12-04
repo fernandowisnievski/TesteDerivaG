@@ -67,6 +67,22 @@ void UHUDJogador::CriarHUDNativo() {
 		BarraVida->SetFillColorAndOpacity(FLinearColor(0.18f, 0.58f, 0.32f, 1.0f));
 	}
 
+	texto_bateria_lanterna = WidgetTree->ConstructWidget<UTextBlock>(UTextBlock::StaticClass(), TEXT("TextoBateriaLanterna"));
+	if (texto_bateria_lanterna) {
+		UCanvasPanelSlot *slot = canvas->AddChildToCanvas(texto_bateria_lanterna);
+		if (slot) { slot->SetAnchors(FAnchors(1.0f,1.0f,1.0f,1.0f)); slot->SetAlignment(FVector2D(1.0f,1.0f)); slot->SetPosition(FVector2D(-30.0f,-52.0f)); slot->SetSize(FVector2D(190.0f,24.0f)); }
+		texto_bateria_lanterna->SetText(FText::FromString(TEXT("LANTERNA 100%")));
+		texto_bateria_lanterna->SetJustification(ETextJustify::Right);
+		texto_bateria_lanterna->SetColorAndOpacity(FSlateColor(FLinearColor(0.86f,0.86f,0.78f,1.0f)));
+	}
+	BarraBateriaLanterna = WidgetTree->ConstructWidget<UProgressBar>(UProgressBar::StaticClass(), TEXT("BarraBateriaLanterna"));
+	if (BarraBateriaLanterna) {
+		UCanvasPanelSlot *slot = canvas->AddChildToCanvas(BarraBateriaLanterna);
+		if (slot) { slot->SetAnchors(FAnchors(1.0f,1.0f,1.0f,1.0f)); slot->SetAlignment(FVector2D(1.0f,1.0f)); slot->SetPosition(FVector2D(-30.0f,-28.0f)); slot->SetSize(FVector2D(190.0f,10.0f)); }
+		BarraBateriaLanterna->SetPercent(1.0f);
+		BarraBateriaLanterna->SetFillColorAndOpacity(FLinearColor(0.78f,0.68f,0.34f,1.0f));
+	}
+
 	texto_item_na_mao = WidgetTree->ConstructWidget<UTextBlock>(UTextBlock::StaticClass(), TEXT("TextoItemNaMao"));
 	if (texto_item_na_mao) {
 		UCanvasPanelSlot *slot_item = canvas->AddChildToCanvas(texto_item_na_mao);
@@ -115,6 +131,18 @@ void UHUDJogador::AtualizarBarraVida(APawn *jogador) {
 	const float vida_maxima = FMath::Max(1.0f, jogador_cast->ObterVidaMaxima());
 	const float percentual = FMath::Clamp(jogador_cast->ObterVida() / vida_maxima, 0.0f, 1.0f);
 	BarraVida->SetPercent(percentual);
+}
+
+void UHUDJogador::AtualizarBateriaLanterna(float bateria, float bateria_maxima, bool ligada) {
+	const float percentual = FMath::Clamp(bateria / FMath::Max(1.0f,bateria_maxima),0.0f,1.0f);
+	if (BarraBateriaLanterna) {
+		BarraBateriaLanterna->SetPercent(percentual);
+		BarraBateriaLanterna->SetFillColorAndOpacity(percentual <= 0.2f ? FLinearColor(0.75f,0.20f,0.16f,1.0f) : FLinearColor(0.78f,0.68f,0.34f,1.0f));
+	}
+	if (texto_bateria_lanterna) {
+		texto_bateria_lanterna->SetText(FText::FromString(FString::Printf(TEXT("LANTERNA %d%%"),FMath::RoundToInt(percentual*100.0f))));
+		texto_bateria_lanterna->SetColorAndOpacity(FSlateColor(ligada ? FLinearColor(0.94f,0.86f,0.62f,1.0f) : FLinearColor(0.72f,0.74f,0.70f,1.0f)));
+	}
 }
 
 void UHUDJogador::AtualizarObjetivo(const FText &novo_objetivo) {

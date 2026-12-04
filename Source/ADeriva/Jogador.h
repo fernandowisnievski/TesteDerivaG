@@ -22,7 +22,17 @@ protected:
 	FName socket_mao_item = TEXT("GripPoint");
 
 public:
+	UPROPERTY(EditDefaultsOnly, BlueprintReadWrite, Category = "Lanterna", meta = (ClampMin = "0.0"))
+	float consumo_bateria_por_segundo = 0.2f;
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Lanterna")
+	float bateria_lanterna = 100.0f;
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Lanterna")
+	float bateria_lanterna_maxima = 100.0f;
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Lanterna")
+	bool bLanternaLigada = false;
+
 	AJogador();
+	virtual void Tick(float DeltaSeconds) override;
 	UFUNCTION(BlueprintCallable, Category = "Jogador")
 	void BeginPlay() override;
 	UFUNCTION(BlueprintCallable, Category = "Jogador")
@@ -37,6 +47,13 @@ public:
 	UInventario *ObterInventario() const;
 	UFUNCTION(BlueprintCallable, Category = "Jogador")
 	float ObterVidaMaxima() const;
+	UFUNCTION(BlueprintCallable, Category = "Lanterna") bool AlternarLanterna();
+	UFUNCTION(BlueprintPure, Category = "Lanterna") float ObterBateriaLanterna() const { return bateria_lanterna; }
+	UFUNCTION(BlueprintPure, Category = "Lanterna") float ObterBateriaLanternaMaxima() const { return bateria_lanterna_maxima; }
+	UFUNCTION(BlueprintPure, Category = "Lanterna") bool EstaLanternaLigada() const { return bLanternaLigada; }
+	UFUNCTION(BlueprintPure, Category = "Lanterna") bool PodeRecarregarLanterna() const { return bateria_lanterna < bateria_lanterna_maxima; }
+	UFUNCTION(BlueprintCallable, Category = "Lanterna") bool RecarregarLanterna();
+	UFUNCTION(BlueprintImplementableEvent, Category = "Lanterna", meta = (DisplayName = "Ao esgotar bateria da lanterna")) void AoEsgotarBateriaLanterna();
 
 	UFUNCTION(BlueprintCallable, Category = "Inventário|Apresentação")
 	USceneComponent *ObterPontoAnexacaoItem() const;
