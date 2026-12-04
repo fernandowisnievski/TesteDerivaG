@@ -13,7 +13,6 @@ class UBorder;
 class UButton;
 class UHorizontalBoxSlot;
 class UImage;
-class UButton;
 class UTextureRenderTarget2D;
 class UTextBlock;
 class UVerticalBox;
@@ -37,6 +36,8 @@ protected:
 	UPROPERTY(Transient) UButton *botao_aba_documentos = nullptr;
 	UPROPERTY(Transient) UTextBlock *titulo_lista = nullptr;
 	UPROPERTY(Transient) UImage *imagem_documento = nullptr;
+	UPROPERTY(Transient) USizeBox *moldura_previa_item = nullptr;
+	UPROPERTY(Transient) USizeBox *moldura_imagem_documento = nullptr;
 
 	UPROPERTY(Transient)
 	UWrapBox *lista_itens = nullptr;

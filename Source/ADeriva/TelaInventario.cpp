@@ -161,22 +161,22 @@ void UTelaInventario::CriarInterfaceNativa() {
 	render_target_previa->InitAutoFormat(512, 512);
 	render_target_previa->UpdateResourceImmediate(true);
 
-	USizeBox *moldura_previa = WidgetTree->ConstructWidget<USizeBox>(USizeBox::StaticClass(), TEXT("MolduraPrevia3D"));
-	moldura_previa->SetWidthOverride(220.0f);
-	moldura_previa->SetHeightOverride(220.0f);
+	moldura_previa_item = WidgetTree->ConstructWidget<USizeBox>(USizeBox::StaticClass(), TEXT("MolduraPrevia3D"));
+	moldura_previa_item->SetWidthOverride(220.0f);
+	moldura_previa_item->SetHeightOverride(220.0f);
 	imagem_previa_item = WidgetTree->ConstructWidget<UImage>(UImage::StaticClass(), TEXT("Previa3DItem"));
 	FSlateBrush pincel_previa;
 	pincel_previa.SetResourceObject(render_target_previa);
 	pincel_previa.ImageSize = FVector2D(512.0f, 512.0f);
 	imagem_previa_item->SetBrush(pincel_previa);
-	moldura_previa->SetContent(imagem_previa_item);
-	UVerticalBoxSlot *slot_previa = conteudo_detalhes->AddChildToVerticalBox(moldura_previa);
+	moldura_previa_item->SetContent(imagem_previa_item);
+	UVerticalBoxSlot *slot_previa = conteudo_detalhes->AddChildToVerticalBox(moldura_previa_item);
 	if (slot_previa) {
 		slot_previa->SetHorizontalAlignment(HAlign_Center);
 		slot_previa->SetPadding(FMargin(0.0f, 12.0f, 0.0f, 16.0f));
 	}
 
-	USizeBox *moldura_imagem_documento = WidgetTree->ConstructWidget<USizeBox>(USizeBox::StaticClass(), TEXT("MolduraImagemDocumento"));
+	moldura_imagem_documento = WidgetTree->ConstructWidget<USizeBox>(USizeBox::StaticClass(), TEXT("MolduraImagemDocumento"));
 	moldura_imagem_documento->SetWidthOverride(320.0f);
 	moldura_imagem_documento->SetHeightOverride(220.0f);
 	imagem_documento = WidgetTree->ConstructWidget<UImage>(UImage::StaticClass(), TEXT("ImagemDocumento"));
@@ -377,7 +377,8 @@ void UTelaInventario::AtualizarDetalhes() {
 	}
 
 	if (!mostrar_detalhes) {
-		if (imagem_documento) imagem_documento->SetVisibility(ESlateVisibility::Collapsed);
+		if (moldura_imagem_documento) moldura_imagem_documento->SetVisibility(ESlateVisibility::Collapsed);
+		if (moldura_previa_item) moldura_previa_item->SetVisibility(ESlateVisibility::Visible);
 		AtualizarPrevia3D(nullptr);
 		texto_nome_item->SetText(FText::FromString(TEXT("Nenhum item selecionado")));
 		texto_descricao_item->SetText(FText::FromString(TEXT("Selecione um item na lista para ver sua descrição.")));
@@ -389,21 +390,22 @@ void UTelaInventario::AtualizarDetalhes() {
 
 	if (mostrando_documento) {
 		AtualizarPrevia3D(nullptr);
-		if (imagem_previa_item) imagem_previa_item->SetVisibility(ESlateVisibility::Collapsed);
+		if (moldura_previa_item) moldura_previa_item->SetVisibility(ESlateVisibility::Collapsed);
 		texto_nome_item->SetText(documento_selecionado->ObterTitulo());
 		texto_descricao_item->SetText(documento_selecionado->ObterTexto());
 		texto_estado_item->SetText(FText::FromString(TEXT("Documento encontrado")));
-		if (imagem_documento) {
+		if (moldura_imagem_documento) {
 			if (documento_selecionado->ObterImagem()) {
 				imagem_documento->SetBrushFromTexture(documento_selecionado->ObterImagem());
 				imagem_documento->SetVisibility(ESlateVisibility::Visible);
-			} else imagem_documento->SetVisibility(ESlateVisibility::Collapsed);
+				moldura_imagem_documento->SetVisibility(ESlateVisibility::Visible);
+			} else moldura_imagem_documento->SetVisibility(ESlateVisibility::Collapsed);
 		}
 		botao_equipar->SetVisibility(ESlateVisibility::Collapsed);
 		return;
 	}
-	if (imagem_documento) imagem_documento->SetVisibility(ESlateVisibility::Collapsed);
-	if (imagem_previa_item) imagem_previa_item->SetVisibility(ESlateVisibility::Visible);
+	if (moldura_imagem_documento) moldura_imagem_documento->SetVisibility(ESlateVisibility::Collapsed);
+	if (moldura_previa_item) moldura_previa_item->SetVisibility(ESlateVisibility::Visible);
 	AtualizarPrevia3D(item_selecionado);
 	texto_nome_item->SetText(item_selecionado->ObterNomeItem());
 	const FText descricao = item_selecionado->ObterDescricaoItem();
