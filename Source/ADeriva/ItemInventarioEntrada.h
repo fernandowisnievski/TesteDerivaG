@@ -8,6 +8,8 @@
 
 class UButton;
 class UTextBlock;
+class UTextureRenderTarget2D;
+class AVisualizadorItemInventario;
 class UTelaInventario;
 
 UCLASS()
@@ -24,7 +26,14 @@ protected:
 	UPROPERTY(Transient)
 	UButton *botao = nullptr;
 
+	UPROPERTY(Transient)
+	UTextureRenderTarget2D *render_target_icone = nullptr;
+
+	UPROPERTY(Transient)
+	AVisualizadorItemInventario *visualizador_icone = nullptr;
+
 	virtual void NativeOnInitialized() override;
+	virtual void NativeDestruct() override;
 
 	UFUNCTION()
 	void AoClicar();

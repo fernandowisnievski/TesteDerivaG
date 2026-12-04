@@ -37,9 +37,13 @@ AVisualizadorItemInventario::AVisualizadorItemInventario() {
 	captura->ShowOnlyComponent(malha_visualizada);
 }
 
-void AVisualizadorItemInventario::Configurar(UStaticMeshComponent *malha_origem, UTextureRenderTarget2D *destino) {
+void AVisualizadorItemInventario::Configurar(UStaticMeshComponent *malha_origem, UTextureRenderTarget2D *destino, bool rotacionar) {
 	if (!malha_origem || !malha_origem->GetStaticMesh() || !destino)
 		return;
+
+	bRotacionar = rotacionar;
+	PrimaryActorTick.SetTickFunctionEnable(bRotacionar);
+	captura->bCaptureEveryFrame = rotacionar;
 
 	malha_visualizada->SetStaticMesh(malha_origem->GetStaticMesh());
 	malha_visualizada->SetRelativeRotation(FRotator::ZeroRotator);
@@ -61,6 +65,6 @@ void AVisualizadorItemInventario::Configurar(UStaticMeshComponent *malha_origem,
 
 void AVisualizadorItemInventario::Tick(float DeltaSeconds) {
 	Super::Tick(DeltaSeconds);
-	if (malha_visualizada && malha_visualizada->GetStaticMesh())
+	if (bRotacionar && malha_visualizada && malha_visualizada->GetStaticMesh())
 		malha_visualizada->AddLocalRotation(FRotator(0.0f, 18.0f * DeltaSeconds, 0.0f));
 }

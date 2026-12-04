@@ -8,7 +8,6 @@
 class UPointLightComponent;
 class USceneCaptureComponent2D;
 class UStaticMeshComponent;
-class UStaticMesh;
 class UTextureRenderTarget2D;
 
 UCLASS()
@@ -28,10 +27,12 @@ protected:
 	UPROPERTY(VisibleAnywhere, Category = "Visualização")
 	UPointLightComponent *luz;
 
+	bool bRotacionar = true;
+
 public:
 	AVisualizadorItemInventario();
 
 	virtual void Tick(float DeltaSeconds) override;
 
-	void Configurar(UStaticMeshComponent *malha_origem, UTextureRenderTarget2D *destino);
+	void Configurar(UStaticMeshComponent *malha_origem, UTextureRenderTarget2D *destino, bool rotacionar = true);
 };
