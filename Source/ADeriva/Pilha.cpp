@@ -2,20 +2,15 @@
 #include "Pilha.h"
 #include "CoreMinimal.h"
 #include "Components/StaticMeshComponent.h"
-#include "Lanterna.h"
-#include "inventario.h"
-#include "jogador.h"
+#include "Jogador.h"
 
 APilha::APilha() {
 	PrimaryActorTick.bCanEverTick = false;
+	bPodeEquiparNaMao = false;
 	mesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("PilhaMesh"));
 	RootComponent = mesh;
 }
 
 void APilha::UsarItem(AJogador *jogador, AActor *ator) {
-	ALanterna *lanterna = jogador->ObterInventario()->ObterItemPorTipo<ALanterna>();
-	if (lanterna) {
-		lanterna->Carregar();
-		Destroy();
-	}
+	// A pilha é consumida pela ação "Recarregar lanterna" no inventário.
 }

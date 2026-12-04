@@ -17,6 +17,8 @@
 #include "Inventario.h"
 #include "ItemInventarioEntrada.h"
 #include "MeuPlayerControl.h"
+#include "Jogador.h"
+#include "Pilha.h"
 #include "documento.h"
 
 UTelaInventario::UTelaInventario(const FObjectInitializer &object_initializer)
@@ -272,6 +274,14 @@ void UTelaInventario::AtualizarDetalhes() {
 		: descricao);
 
 	const bool esta_na_mao = inventario->ObterItemNaMao() == item_selecionado;
+	if (Cast<APilha>(item_selecionado)) {
+		AJogador *jogador = Cast<AJogador>(GetOwningPlayer() ? GetOwningPlayer()->GetPawn() : nullptr);
+		const bool pode_recarregar = IsValid(jogador) && jogador->PodeRecarregarLanterna();
+		texto_estado_item->SetText(FText::FromString(TEXT("Pilha para recarregar a lanterna")));
+		texto_botao_equipar->SetText(FText::FromString(TEXT("Recarregar lanterna")));
+		botao_equipar->SetIsEnabled(pode_recarregar);
+		return;
+	}
 	texto_estado_item->SetText(esta_na_mao
 		? FText::FromString(TEXT("Item atualmente equipado"))
 		: FText::FromString(TEXT("Guardado no inventário")));
@@ -283,8 +293,15 @@ void UTelaInventario::AtualizarDetalhes() {
 }
 
 void UTelaInventario::EquiparItemSelecionado() {
-	if (!IsValid(item_selecionado) || !IsValid(inventario))
+	if (!IsValid(item_selecionado) || !IsValid(inventario)) return;
+	if (APilha *pilha = Cast<APilha>(item_selecionado)) {
+		AJogador *jogador = Cast<AJogador>(GetOwningPlayer() ? GetOwningPlayer()->GetPawn() : nullptr);
+		if (!IsValid(jogador) || !jogador->RecarregarLanterna()) return;
+		inventario->RemoverItem(pilha);
+		pilha->Destroy();
+		AbrirInventario(inventario);
 		return;
+	}
 	inventario->TrocarItemMao(item_selecionado);
 	AtualizarDetalhes();
 }
