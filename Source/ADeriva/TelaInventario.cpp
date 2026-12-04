@@ -91,7 +91,9 @@ void UTelaInventario::CriarInterfaceNativa() {
 	painel_lista->SetBrushColor(FLinearColor(0.045f, 0.058f, 0.064f, 0.88f));
 	slot_lista_itens = colunas->AddChildToHorizontalBox(painel_lista);
 	if (slot_lista_itens) {
-		slot_lista_itens->SetSize(FSlateChildSize(1.0f));
+		FSlateChildSize tamanho_lista(ESlateSizeRule::Fill);
+		tamanho_lista.Value = 1.0f;
+		slot_lista_itens->SetSize(tamanho_lista);
 		slot_lista_itens->SetPadding(FMargin(0.0f, 0.0f, 10.0f, 0.0f));
 	}
 
@@ -118,7 +120,9 @@ void UTelaInventario::CriarInterfaceNativa() {
 	painel_detalhes->SetBrushColor(FLinearColor(0.04f, 0.05f, 0.055f, 0.88f));
 	slot_painel_detalhes = colunas->AddChildToHorizontalBox(painel_detalhes);
 	if (slot_painel_detalhes) {
-		slot_painel_detalhes->SetSize(FSlateChildSize(4.0f));
+		FSlateChildSize tamanho_detalhes(ESlateSizeRule::Fill);
+		tamanho_detalhes.Value = 4.0f;
+		slot_painel_detalhes->SetSize(tamanho_detalhes);
 		slot_painel_detalhes->SetPadding(FMargin(10.0f, 0.0f, 0.0f, 0.0f));
 	}
 	painel_detalhes->SetVisibility(ESlateVisibility::Collapsed);
@@ -257,9 +261,14 @@ void UTelaInventario::AtualizarDetalhes() {
 	if (botao_equipar)
 		botao_equipar->SetVisibility(mostrar_detalhes ? ESlateVisibility::Visible : ESlateVisibility::Collapsed);
 	if (slot_lista_itens)
-		slot_lista_itens->SetSize(FSlateChildSize(mostrar_detalhes ? 6.0f : 1.0f));
-	if (slot_painel_detalhes)
-		slot_painel_detalhes->SetSize(FSlateChildSize(4.0f));
+		FSlateChildSize tamanho_lista(ESlateSizeRule::Fill);
+		tamanho_lista.Value = mostrar_detalhes ? 6.0f : 1.0f;
+		slot_lista_itens->SetSize(tamanho_lista);
+	if (slot_painel_detalhes) {
+		FSlateChildSize tamanho_detalhes(ESlateSizeRule::Fill);
+		tamanho_detalhes.Value = 4.0f;
+		slot_painel_detalhes->SetSize(tamanho_detalhes);
+	}
 
 	if (!mostrar_detalhes) {
 		texto_nome_item->SetText(FText::FromString(TEXT("Nenhum item selecionado")));
