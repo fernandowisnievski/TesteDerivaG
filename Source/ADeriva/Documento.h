@@ -31,7 +31,7 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Documento")
 	void Fechar();
 
-	UFUNCTION(BlueprintPure, Category = "Documento") FText ObterTitulo() const { return titulo; }
+	UFUNCTION(BlueprintPure, Category = "Documento") FText ObterTitulo() const { return titulo.IsEmpty() ? GetClass()->GetDisplayNameText() : titulo; }
 	UFUNCTION(BlueprintPure, Category = "Documento") FText ObterTexto() const { return texto; }
 	UFUNCTION(BlueprintPure, Category = "Documento") UTexture2D *ObterImagem() const { return imagem; }
 };

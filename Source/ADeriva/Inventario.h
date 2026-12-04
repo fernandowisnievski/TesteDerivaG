@@ -3,9 +3,9 @@
 #include "CoreMinimal.h"
 #include "Components/ActorComponent.h"
 #include "Item.h"
+#include "Inventario.generated.h"
 
 class ADocumento;
-#include "Inventario.generated.h"
 
 UCLASS(ClassGroup = (Custom), meta = (BlueprintSpawnableComponent))
 class ADERIVA_API UInventario : public UActorComponent {
