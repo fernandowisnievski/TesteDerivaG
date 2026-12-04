@@ -45,7 +45,7 @@ void AMeuPlayerController::AtualizarDicaInteracao()
 	}
 	FVector origem; FRotator rotacao;
 	GetPlayerViewPoint(origem, rotacao);
-	const FVector fim = origem + rotacao.Vector() * 450.0f;
+	const FVector fim = origem + rotacao.Vector() * 300.0f;
 	FHitResult resultado;
 	FCollisionQueryParams parametros(SCENE_QUERY_STAT(DicaInteracao), true);
 	parametros.AddIgnoredActor(this);
@@ -180,7 +180,7 @@ void AMeuPlayerController::InteragirComPorta()
 
 	FVector origem; FRotator rotacao;
 	GetPlayerViewPoint(origem, rotacao);
-	const FVector fim = origem + rotacao.Vector() * 450.0f;
+	const FVector fim = origem + rotacao.Vector() * 300.0f;
 	FHitResult resultado;
 	FCollisionQueryParams parametros(SCENE_QUERY_STAT(PegarItem), true);
 	parametros.AddIgnoredActor(this);
