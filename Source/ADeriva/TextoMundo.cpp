@@ -1,5 +1,6 @@
 // Implementação do widget que é renderizado na superfície de documentos e placas.
 #include "TextoMundo.h"
+#include "Blueprint/WidgetTree.h"
 #include "Components/CanvasPanel.h"
 #include "Components/CanvasPanelSlot.h"
 #include "Components/TextBlock.h"
