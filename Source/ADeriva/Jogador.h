@@ -19,7 +19,7 @@ protected:
 	UInventario *inventario;
 
 	UPROPERTY(EditDefaultsOnly, BlueprintReadWrite, Category = "Inventário|Apresentação")
-	FName socket_mao_item = TEXT("ItemSocket");
+	FName socket_mao_item = TEXT("GripPoint");
 
 public:
 	AJogador();
