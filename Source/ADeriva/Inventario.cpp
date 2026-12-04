@@ -115,6 +115,10 @@ AItem *UInventario::ObterItemNaMao() const {
 	return item_na_mao;
 }
 
+bool UInventario::PossuiItem(const AItem *item) const {
+	return IsValid(item) && itens.Contains(const_cast<AItem *>(item));
+}
+
 const TArray<AItem *> &UInventario::ObterItens() const {
 	return itens;
 }
