@@ -168,17 +168,7 @@ void UTelaInventario::CriarInterfaceNativa() {
 	botao_equipar->SetContent(texto_botao_equipar);
 	botoes->AddChildToHorizontalBox(botao_equipar);
 
-	UButton *botao_fechar = WidgetTree->ConstructWidget<UButton>(UButton::StaticClass(), TEXT("BotaoFechar"));
-	botao_fechar->SetBackgroundColor(FLinearColor(0.25f, 0.13f, 0.12f, 1.0f));
-	botao_fechar->OnClicked.AddDynamic(this, &UTelaInventario::FecharPelaInterface);
-	UTextBlock *texto_fechar = WidgetTree->ConstructWidget<UTextBlock>(UTextBlock::StaticClass(), TEXT("TextoFechar"));
-	texto_fechar->SetText(FText::FromString(TEXT("Fechar")));
-	texto_fechar->SetColorAndOpacity(FSlateColor(FLinearColor::White));
-	texto_fechar->SetJustification(ETextJustify::Center);
-	botao_fechar->SetContent(texto_fechar);
-	UHorizontalBoxSlot *slot_fechar = botoes->AddChildToHorizontalBox(botao_fechar);
-	if (slot_fechar)
-		slot_fechar->SetPadding(FMargin(12.0f, 0.0f, 0.0f, 0.0f));
+
 }
 
 void UTelaInventario::AbrirInventario(UInventario *inventario_atual) {

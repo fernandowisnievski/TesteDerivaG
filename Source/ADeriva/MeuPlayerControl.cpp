@@ -13,6 +13,7 @@
 #include "Components/InputComponent.h"
 #include "Engine/World.h"
 #include "InputCoreTypes.h"
+#include "GameFramework/CharacterMovementComponent.h"
 #include "Kismet/GameplayStatics.h"
 
 AMeuPlayerController::AMeuPlayerController()
@@ -98,7 +99,7 @@ void AMeuPlayerController::SetupInputComponent()
 	Super::SetupInputComponent();
 	if (!InputComponent) return;
 	InputComponent->BindKey(EKeys::Escape, IE_Pressed, this, &AMeuPlayerController::Pausar);
-	InputComponent->BindKey(EKeys::I, IE_Pressed, this, &AMeuPlayerController::AbrirInventario);
+	InputComponent->BindKey(EKeys::Tab, IE_Pressed, this, &AMeuPlayerController::AbrirInventario);
 	InputComponent->BindKey(EKeys::E, IE_Pressed, this, &AMeuPlayerController::InteragirComPorta);
 	InputComponent->BindKey(EKeys::Q, IE_Pressed, this, &AMeuPlayerController::UsarItem);
 }
@@ -123,12 +124,23 @@ void AMeuPlayerController::AbrirInventario()
 	if (!inventario) { UE_LOG(LogTemp, Warning, TEXT("classe_tela_inventario nao foi definida no PlayerController.")); return; }
 	if (AJogador* jogador = Cast<AJogador>(GetPawn()))
 		if (UInventario* inventario_jogador = jogador->ObterInventario()) inventario->AbrirInventario(inventario_jogador);
-	inventario->AddToViewport(); bShowMouseCursor = true; SetInputMode(FInputModeUIOnly());
+	inventario->AddToViewport();
+	if (AJogador* jogador = Cast<AJogador>(GetPawn())) {
+		SetIgnoreMoveInput(true);
+		SetIgnoreLookInput(true);
+		if (jogador->GetCharacterMovement())
+			jogador->GetCharacterMovement()->StopMovementImmediately();
+	}
+	bShowMouseCursor = true;
+	SetInputMode(FInputModeUIOnly());
 }
 void AMeuPlayerController::FecharInventario()
 {
 	if (inventario) { inventario->FecharInventario(); inventario->RemoveFromParent(); }
-	bShowMouseCursor = false; SetInputMode(FInputModeGameOnly());
+	SetIgnoreMoveInput(false);
+	SetIgnoreLookInput(false);
+	bShowMouseCursor = false;
+	SetInputMode(FInputModeGameOnly());
 }
 void AMeuPlayerController::MostrarTelaMorte()
 {
