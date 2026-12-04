@@ -36,10 +36,15 @@ void AJogador::Tick(float DeltaSeconds) {
 }
 
 bool AJogador::AlternarLanterna() {
-	if (bLanternaLigada) { bLanternaLigada = false; return false; }
-	if (bateria_lanterna <= 0.0f) return false;
-	bLanternaLigada = true;
-	return true;
+	if (bLanternaLigada) {
+		bLanternaLigada = false;
+	} else {
+		if (bateria_lanterna <= 0.0f) return false;
+		bLanternaLigada = true;
+	}
+	if (AMeuPlayerController *pc = Cast<AMeuPlayerController>(GetController()))
+		pc->AtualizarBateriaLanternaHUD();
+	return bLanternaLigada;
 }
 
 bool AJogador::RecarregarLanterna() {
