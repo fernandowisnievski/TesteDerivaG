@@ -204,8 +204,6 @@ void UTelaInventario::AbrirInventario(UInventario *inventario_atual) {
 			continue;
 		entrada->Configurar(item, this);
 		UUniformGridSlot *slot_entrada = lista_itens->AddChildToUniformGrid(entrada, indice_item / 3, indice_item % 3);
-		if (slot_entrada)
-			slot_entrada->SetPadding(FMargin(5.0f));
 		++indice_item;
 
 		if (item == inventario->ObterItemNaMao())
