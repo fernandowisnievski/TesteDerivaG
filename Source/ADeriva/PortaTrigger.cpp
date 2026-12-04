@@ -46,7 +46,7 @@ void APortaTrigger::OnTriggerBeginOverlap(
 
 	AMeuPlayerController* controller = Cast<AMeuPlayerController>(jogador->GetController());
 	if (controller)
-		controller->AdicionarPortasProximas(portas);
+		controller->AdicionarPortasProximas(portas, trigger_box->GetComponentLocation());
 }
 
 void APortaTrigger::OnTriggerEndOverlap(
