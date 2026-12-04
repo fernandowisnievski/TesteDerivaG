@@ -14,10 +14,10 @@ protected:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Item|Apresentação")
 	UStaticMeshComponent *mesh;
 
-	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Item|Apresentação")
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Item|Apresentação")
 	FText nome_item;
 
-	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Item|Apresentação", meta = (MultiLine = "true"))
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Item|Apresentação", meta = (MultiLine = "true"))
 	FText descricao_item;
 
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Item|Apresentação")
