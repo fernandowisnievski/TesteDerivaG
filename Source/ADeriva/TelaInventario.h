@@ -12,6 +12,7 @@ class UBorder;
 class UButton;
 class UTextBlock;
 class UVerticalBox;
+class UUniformGridPanel;
 
 UCLASS()
 class ADERIVA_API UTelaInventario : public UUserWidget {
@@ -28,7 +29,7 @@ protected:
 	AItem *item_selecionado = nullptr;
 
 	UPROPERTY(Transient)
-	UVerticalBox *lista_itens = nullptr;
+	UUniformGridPanel *lista_itens = nullptr;
 
 	UPROPERTY(Transient)
 	UTextBlock *texto_nome_item = nullptr;

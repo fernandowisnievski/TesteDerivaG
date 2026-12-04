@@ -1,4 +1,4 @@
-// Entrada clicável de um item na lista do inventário.
+// Entrada clicável de um item na grade do inventário.
 #pragma once
 
 #include "CoreMinimal.h"
@@ -23,9 +23,6 @@ protected:
 
 	UPROPERTY(Transient)
 	UButton *botao = nullptr;
-
-	UPROPERTY(Transient)
-	UTextBlock *texto_nome = nullptr;
 
 	virtual void NativeOnInitialized() override;
 

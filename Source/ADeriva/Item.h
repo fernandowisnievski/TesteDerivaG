@@ -6,6 +6,7 @@
 
 class AJogador;
 class UStaticMeshComponent;
+class UTexture2D;
 
 UCLASS()
 class ADERIVA_API AItem : public AActor {
@@ -13,6 +14,9 @@ class ADERIVA_API AItem : public AActor {
 protected:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Item|Apresentação")
 	UStaticMeshComponent *mesh;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Item|Apresentação")
+	UTexture2D *icone_inventario = nullptr;
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Item|Apresentação")
 	FText nome_item;
@@ -28,6 +32,9 @@ public:
 
 	UFUNCTION(BlueprintCallable, Category = "Item")
 	virtual void UsarItem(AJogador *jogador = nullptr, AActor *ator = nullptr) {}
+
+	UFUNCTION(BlueprintPure, Category = "Item")
+	UTexture2D *ObterIconeInventario() const { return icone_inventario; }
 
 	UFUNCTION(BlueprintPure, Category = "Item")
 	FText ObterNomeItem() const {

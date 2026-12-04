@@ -12,6 +12,8 @@
 #include "Components/TextBlock.h"
 #include "Components/VerticalBox.h"
 #include "Components/VerticalBoxSlot.h"
+#include "Components/UniformGridPanel.h"
+#include "Components/UniformGridSlot.h"
 #include "Inventario.h"
 #include "ItemInventarioEntrada.h"
 #include "MeuPlayerControl.h"
@@ -106,7 +108,7 @@ void UTelaInventario::CriarInterfaceNativa() {
 
 	UScrollBox *rolagem = WidgetTree->ConstructWidget<UScrollBox>(UScrollBox::StaticClass(), TEXT("RolagemItens"));
 	conteudo_lista->AddChildToVerticalBox(rolagem);
-	lista_itens = WidgetTree->ConstructWidget<UVerticalBox>(UVerticalBox::StaticClass(), TEXT("ListaItens"));
+	lista_itens = WidgetTree->ConstructWidget<UUniformGridPanel>(UUniformGridPanel::StaticClass(), TEXT("ListaItens"));
 	rolagem->AddChild(lista_itens);
 
 	UBorder *painel_detalhes = WidgetTree->ConstructWidget<UBorder>(UBorder::StaticClass(), TEXT("PainelDetalhes"));
@@ -192,6 +194,7 @@ void UTelaInventario::AbrirInventario(UInventario *inventario_atual) {
 	if (texto_lista_vazia)
 		texto_lista_vazia->SetVisibility(itens_atuais.Num() == 0 ? ESlateVisibility::Visible : ESlateVisibility::Collapsed);
 
+	int32 indice_item = 0;
 	for (AItem *item : itens_atuais) {
 		if (!IsValid(item) || !lista_itens)
 			continue;
@@ -200,9 +203,10 @@ void UTelaInventario::AbrirInventario(UInventario *inventario_atual) {
 		if (!entrada)
 			continue;
 		entrada->Configurar(item, this);
-		UVerticalBoxSlot *slot_entrada = lista_itens->AddChildToVerticalBox(entrada);
+		UUniformGridSlot *slot_entrada = lista_itens->AddChildToUniformGrid(entrada, indice_item / 3, indice_item % 3);
 		if (slot_entrada)
-			slot_entrada->SetPadding(FMargin(0.0f, 4.0f, 0.0f, 4.0f));
+			slot_entrada->SetPadding(FMargin(5.0f));
+		++indice_item;
 
 		if (item == inventario->ObterItemNaMao())
 			item_selecionado = item;
