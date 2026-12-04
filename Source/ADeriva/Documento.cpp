@@ -26,6 +26,13 @@ ADocumento::ADocumento() {
 	bPodeEquiparNaMao = false;
 }
 
+// Executado também no Editor quando a instância ou suas propriedades são alteradas.
+void ADocumento::OnConstruction(const FTransform& Transform)
+{
+	Super::OnConstruction(Transform);
+	AtualizarTextoNoMundo();
+}
+
 void ADocumento::BeginPlay()
 {
 	Super::BeginPlay();

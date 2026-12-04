@@ -58,6 +58,7 @@ protected:
 
 public:
 	ADocumento();
+	virtual void OnConstruction(const FTransform& Transform) override;
 	virtual void BeginPlay() override;
 	virtual void UsarItem(AJogador *jogador = nullptr, AActor *ator = nullptr) override;
 
