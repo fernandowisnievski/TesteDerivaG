@@ -78,6 +78,10 @@ void AMeuPlayerController::AtualizarDicaInteracao()
 
 	AActor* ator_mirado = atingiu ? resultado.GetActor() : nullptr;
 	if (AMesaGarrafas* mesa = Cast<AMesaGarrafas>(ator_mirado)) {
+		if (mesa->EstaBloqueada()) {
+			hub->AtualizarInteracao(FText::GetEmpty(), FVector2D::ZeroVector, false);
+			return;
+		}
 		AJogador* jogador = Cast<AJogador>(GetPawn());
 		UInventario* inventario_jogador = IsValid(jogador) ? jogador->ObterInventario() : nullptr;
 		FText dica = mesa->EstaOcupada()
