@@ -1,9 +1,11 @@
 #include "ItemInventarioEntrada.h"
 
+#include "Garrafa.h"
 #include "Blueprint/WidgetTree.h"
 #include "Components/Button.h"
 #include "Components/Image.h"
 #include "Components/SizeBox.h"
+#include "Components/SkeletalMeshComponent.h"
 #include "Components/VerticalBox.h"
 #include "Components/VerticalBoxSlot.h"
 #include "Engine/TextureRenderTarget2D.h"
@@ -54,8 +56,15 @@ void UItemInventarioEntrada::Configurar(AItem *item_atual, UTelaInventario *tela
 	conteudo->SetRenderTransformPivot(FVector2D(0.5f, 0.5f));
 	botao->SetContent(tamanho);
 
-	UStaticMeshComponent *malha = item->ObterMalhaItem();
-	if (!malha || !malha->GetStaticMesh() || !GetWorld())
+	USkeletalMeshComponent *malha_esqueletica = nullptr;
+	if (AGarrafa *garrafa = Cast<AGarrafa>(item))
+		malha_esqueletica = garrafa->ObterMalhaEsqueletica();
+
+	UStaticMeshComponent *malha_estatica = item->ObterMalhaItem();
+	const bool possui_malha_esqueletica = IsValid(malha_esqueletica) && malha_esqueletica->SkeletalMesh;
+	const bool possui_malha_estatica = IsValid(malha_estatica) && malha_estatica->GetStaticMesh();
+
+	if ((!possui_malha_esqueletica && !possui_malha_estatica) || !GetWorld())
 		return;
 
 	render_target_icone = NewObject<UTextureRenderTarget2D>(this, TEXT("RenderTargetIconeItem"));
@@ -76,7 +85,11 @@ void UItemInventarioEntrada::Configurar(AItem *item_atual, UTelaInventario *tela
 		AVisualizadorItemInventario::StaticClass(), localizacao, FRotator::ZeroRotator, parametros);
 
 	if (IsValid(visualizador_icone)) {
-		visualizador_icone->Configurar(malha, render_target_icone, false);
+		if (possui_malha_esqueletica)
+			visualizador_icone->Configurar(malha_esqueletica, render_target_icone, false);
+		else
+			visualizador_icone->Configurar(malha_estatica, render_target_icone, false);
+
 		FSlateBrush pincel;
 		pincel.SetResourceObject(render_target_icone);
 		pincel.ImageSize = FVector2D(128.0f, 128.0f);
