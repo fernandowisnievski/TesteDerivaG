@@ -8,6 +8,10 @@
 #include "MenuPausa.h"
 #include "MeuGameInstance.h"
 #include "Porta.h"
+#include "VelaRitual.h"
+#include "Fenolftaleina.h"
+#include "Isqueiro.h"
+#include "PuzzleRitual.h"
 #include "TelaInventario.h"
 #include "TelaMorte.h"
 #include "Blueprint/UserWidget.h"
@@ -58,6 +62,52 @@ void AMeuPlayerController::AtualizarDicaInteracao()
 	parametros.AddIgnoredActor(this);
 	if (APawn* jogador = GetPawn()) parametros.AddIgnoredActor(jogador);
 	const bool atingiu = GetWorld() && GetWorld()->LineTraceSingleByChannel(resultado, origem, fim, ECC_Visibility, parametros);
+	AVelaRitual* vela_ritual = atingiu ? Cast<AVelaRitual>(resultado.GetActor()) : nullptr;
+	if (IsValid(vela_ritual)) {
+		AJogador* jogador = Cast<AJogador>(GetPawn());
+		UInventario* inventario_jogador = IsValid(jogador) ? jogador->ObterInventario() : nullptr;
+		AItem* item_na_mao = IsValid(inventario_jogador) ? inventario_jogador->ObterItemNaMao() : nullptr;
+		FText dica;
+		bool tem_dica = true;
+
+		if (Cast<AFenolftaleina>(item_na_mao)) {
+			if (vela_ritual->EstaAcesa())
+				dica = FText::FromString(TEXT("Vela acesa"));
+			else if (vela_ritual->EstaMolhada())
+				dica = FText::FromString(TEXT("Vela já molhada"));
+			else
+				dica = FText::FromString(TEXT("Molhar [Q]"));
+		}
+		else if (Cast<AIsqueiro>(item_na_mao)) {
+			if (vela_ritual->EstaAcesa())
+				dica = FText::FromString(TEXT("Vela já acesa"));
+			else if (!vela_ritual->EstaMolhada())
+				dica = FText::FromString(TEXT("Molhe a vela primeiro"));
+			else {
+				APuzzleRitual* puzzle = Cast<APuzzleRitual>(UGameplayStatics::GetActorOfClass(this, APuzzleRitual::StaticClass()));
+				dica = IsValid(puzzle) && puzzle->PodeAcenderAgora()
+					? FText::FromString(TEXT("Acender [Q]"))
+					: FText::FromString(TEXT("Entre no centro para acender"));
+			}
+		}
+		else {
+			tem_dica = false;
+		}
+
+		if (tem_dica) {
+			hub->AtualizarMira(true, true);
+			const FVector2D tamanho_viewport = UWidgetLayoutLibrary::GetViewportSize(this);
+			const float escala_viewport = UWidgetLayoutLibrary::GetViewportScale(this);
+			const FVector2D posicao_tela = (tamanho_viewport / FMath::Max(escala_viewport, 0.01f)) * 0.5f
+				+ FVector2D(0.0f, 42.0f);
+			hub->AtualizarInteracao(dica, posicao_tela, true);
+		}
+		else {
+			hub->AtualizarMira(false, true);
+			hub->AtualizarInteracao(FText::GetEmpty(), FVector2D::ZeroVector, false);
+		}
+		return;
+	}
 	AItem* item_no_cenario = atingiu ? Cast<AItem>(resultado.GetActor()) : nullptr;
 	if (ADocumento* documento = Cast<ADocumento>(item_no_cenario)) {
 		if (!documento->PodeSerColetado()) {
