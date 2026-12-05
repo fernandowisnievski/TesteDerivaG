@@ -9,6 +9,11 @@
 #include "PuzzleGarrafas.h"
 #include "Kismet/GameplayStatics.h"
 
+bool AMesaGarrafas::EstaOcupada() const
+{
+	return IsValid(garrafa_colocada);
+}
+
 AMesaGarrafas::AMesaGarrafas()
 {
 	PrimaryActorTick.bCanEverTick = false;
