@@ -3,6 +3,7 @@
 #include "Engine/World.h"
 #include "Garrafa.h"
 #include "MesaGarrafas.h"
+#include "MeuPlayerControl.h"
 #include "Kismet/GameplayStatics.h"
 
 void APuzzleGarrafas::BeginPlay()
@@ -55,6 +56,9 @@ void APuzzleGarrafas::RegistrarAlteracaoMesa()
 		if (IsValid(mesa))
 			mesa->BloquearInteracao();
 	}
+
+	if (AMeuPlayerController* controlador = Cast<AMeuPlayerController>(UGameplayStatics::GetPlayerController(this, 0)))
+		controlador->MostrarMensagemTemporaria(FText::FromString(TEXT("Você escutou um barulho metálico vindo do corredor")));
 
 	UE_LOG(LogTemp, Log, TEXT("Puzzle das seis garrafas resolvido."));
 }
