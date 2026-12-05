@@ -33,6 +33,9 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Garrafa|Aparência")
 	void DefinirCorGarrafa(const FLinearColor& nova_cor);
 
+	UFUNCTION(BlueprintPure, Category = "Garrafa|Aparência")
+	FLinearColor ObterCorGarrafa() const { return cor_garrafa; }
+
 	UFUNCTION(BlueprintPure, Category = "Garrafa|Componentes")
 	USkeletalMeshComponent* ObterMalhaEsqueletica() const { return malha_esqueletica; }
 };
