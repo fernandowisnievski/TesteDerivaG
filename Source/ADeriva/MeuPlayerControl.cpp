@@ -299,6 +299,7 @@ void AMeuPlayerController::AtualizarItemNaMaoHUD()
 	} else hub->AtualizarItemNaMao(nullptr);
 }
 void AMeuPlayerController::AtualizarObjetivo(const FText& novo_objetivo) { if (hub) hub->AtualizarObjetivo(novo_objetivo); }
+void AMeuPlayerController::MostrarMensagemTemporaria(const FText& mensagem, float duracao) { if (hub) hub->MostrarMensagemTemporaria(mensagem, duracao); }
 void AMeuPlayerController::AdicionarPortasProximas(const TArray<APorta*>& novas_portas, const FVector& centro_trigger)
 {
 	for (APorta* porta : novas_portas) {
