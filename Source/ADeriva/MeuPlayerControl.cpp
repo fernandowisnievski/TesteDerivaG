@@ -13,6 +13,8 @@
 #include "Isqueiro.h"
 #include "PuzzleRitual.h"
 #include "PuzzlePiscina.h"
+#include "MesaGarrafas.h"
+#include "Garrafa.h"
 #include "TelaInventario.h"
 #include "TelaMorte.h"
 #include "Blueprint/UserWidget.h"
@@ -75,6 +77,21 @@ void AMeuPlayerController::AtualizarDicaInteracao()
 	const bool atingiu = GetWorld() && GetWorld()->LineTraceSingleByChannel(resultado, origem, fim, ECC_Visibility, parametros);
 
 	AActor* ator_mirado = atingiu ? resultado.GetActor() : nullptr;
+	if (AMesaGarrafas* mesa = Cast<AMesaGarrafas>(ator_mirado)) {
+		AJogador* jogador = Cast<AJogador>(GetPawn());
+		UInventario* inventario_jogador = IsValid(jogador) ? jogador->ObterInventario() : nullptr;
+		FText dica = mesa->EstaOcupada()
+			? FText::FromString(TEXT("Pegar garrafa [E]"))
+			: (mesa->PodeColocarGarrafa(inventario_jogador)
+				? FText::FromString(TEXT("Colocar garrafa [E]"))
+				: FText::FromString(TEXT("Mesa vazia")));
+		hub->AtualizarMira(true, true);
+		const FVector2D tamanho_viewport = UWidgetLayoutLibrary::GetViewportSize(this);
+		const float escala_viewport = UWidgetLayoutLibrary::GetViewportScale(this);
+		const FVector2D posicao = (tamanho_viewport / FMath::Max(escala_viewport, 0.01f)) * 0.5f + FVector2D(0.0f, 42.0f);
+		hub->AtualizarInteracao(dica, posicao, true);
+		return;
+	}
 	if (EhPecaPuzzlePiscina(ator_mirado)) {
 		APuzzlePiscina* puzzle_piscina = Cast<APuzzlePiscina>(UGameplayStatics::GetActorOfClass(this, APuzzlePiscina::StaticClass()));
 		if (IsValid(puzzle_piscina) && !puzzle_piscina->EstaResolvido()) {
@@ -310,6 +327,10 @@ void AMeuPlayerController::InteragirComPorta()
 	parametros.AddIgnoredActor(jogador);
 	if (GetWorld()->LineTraceSingleByChannel(resultado, origem, fim, ECC_Visibility, parametros)) {
 		AActor* ator_atingido = resultado.GetActor();
+		if (AMesaGarrafas* mesa = Cast<AMesaGarrafas>(ator_atingido)) {
+			mesa->Interagir(inventario_jogador);
+			return;
+		}
 		if (EhPecaPuzzlePiscina(ator_atingido)) {
 			APuzzlePiscina* puzzle_piscina = Cast<APuzzlePiscina>(UGameplayStatics::GetActorOfClass(this, APuzzlePiscina::StaticClass()));
 			if (IsValid(puzzle_piscina) && !puzzle_piscina->EstaResolvido()) {
