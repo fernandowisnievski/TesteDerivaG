@@ -340,7 +340,7 @@ void UTelaInventario::AtualizarPrevia3D(AItem *item) {
 		malha_esqueletica = garrafa->ObterMalhaEsqueletica();
 
 	UStaticMeshComponent *malha_estatica = item->ObterMalhaItem();
-	const bool possui_malha_esqueletica = IsValid(malha_esqueletica) && malha_esqueletica->GetSkeletalMesh();
+	const bool possui_malha_esqueletica = IsValid(malha_esqueletica) && malha_esqueletica->SkeletalMesh;
 	const bool possui_malha_estatica = IsValid(malha_estatica) && malha_estatica->GetStaticMesh();
 
 	if (!possui_malha_esqueletica && !possui_malha_estatica) {
