@@ -47,6 +47,9 @@ public:
 	bool EstaOcupada() const { return IsValid(garrafa_colocada); }
 
 	UFUNCTION(BlueprintPure, Category = "Mesa")
+	bool EstaBloqueada() const { return bInteracaoBloqueada; }
+
+	UFUNCTION(BlueprintPure, Category = "Mesa")
 	bool PodeColocarGarrafa(UInventario* inventario) const;
 
 	UFUNCTION(BlueprintPure, Category = "Mesa")
