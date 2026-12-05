@@ -76,9 +76,9 @@ bool AMesaGarrafas::Interagir(UInventario* inventario)
 	garrafa->SetActorEnableCollision(false);
 	if (USkeletalMeshComponent* malha_garrafa = garrafa->ObterMalhaEsqueletica())
 		malha_garrafa->SetSimulatePhysics(false);
-	const FVector escala_garrafa = garrafa->GetActorScale3D();
 	garrafa->AttachToComponent(ponto_garrafa, FAttachmentTransformRules::SnapToTargetNotIncludingScale);
-	garrafa->SetActorRelativeTransform(FTransform(FRotator::ZeroRotator, FVector::ZeroVector, escala_garrafa));
+	garrafa->SetActorRelativeLocation(FVector::ZeroVector);
+	garrafa->SetActorRelativeRotation(FRotator::ZeroRotator);
 	garrafa_colocada = garrafa;
 
 	if (APuzzleGarrafas* puzzle = Cast<APuzzleGarrafas>(
