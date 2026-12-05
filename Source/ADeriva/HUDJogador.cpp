@@ -123,6 +123,20 @@ void UHUDJogador::CriarHUDNativo() {
 		texto_interacao->SetColorAndOpacity(FSlateColor(FLinearColor(0.92f, 0.9f, 0.82f, 1.0f)));
 		texto_interacao->SetVisibility(ESlateVisibility::Collapsed);
 	}
+
+	texto_mensagem_temporaria = WidgetTree->ConstructWidget<UTextBlock>(UTextBlock::StaticClass(), TEXT("TextoMensagemTemporaria"));
+	if (texto_mensagem_temporaria) {
+		UCanvasPanelSlot* slot_mensagem = canvas->AddChildToCanvas(texto_mensagem_temporaria);
+		if (slot_mensagem) {
+			slot_mensagem->SetAnchors(FAnchors(0.5f, 0.68f, 0.5f, 0.68f));
+			slot_mensagem->SetAlignment(FVector2D(0.5f, 0.5f));
+			slot_mensagem->SetPosition(FVector2D::ZeroVector);
+			slot_mensagem->SetSize(FVector2D(700.0f, 44.0f));
+		}
+		texto_mensagem_temporaria->SetJustification(ETextJustify::Center);
+		texto_mensagem_temporaria->SetColorAndOpacity(FSlateColor(FLinearColor(0.96f, 0.93f, 0.84f, 1.0f)));
+		texto_mensagem_temporaria->SetVisibility(ESlateVisibility::Collapsed);
+	}
 }
 
 void UHUDJogador::AtualizarBarraVida(APawn *jogador) {
@@ -196,4 +210,20 @@ void UHUDJogador::AtualizarMira(bool alvo_interativo, bool visivel) {
 		segmento->SetBrushColor(cor);
 		segmento->SetVisibility(visivel ? ESlateVisibility::HitTestInvisible : ESlateVisibility::Collapsed);
 	}
+}
+
+void UHUDJogador::OcultarMensagemTemporaria() {
+	if (texto_mensagem_temporaria)
+		texto_mensagem_temporaria->SetVisibility(ESlateVisibility::Collapsed);
+}
+
+void UHUDJogador::MostrarMensagemTemporaria(const FText& mensagem, float duracao) {
+	if (!texto_mensagem_temporaria || mensagem.IsEmpty())
+		return;
+	if (GetWorld())
+		GetWorld()->GetTimerManager().ClearTimer(timer_mensagem_temporaria);
+	texto_mensagem_temporaria->SetText(mensagem);
+	texto_mensagem_temporaria->SetVisibility(ESlateVisibility::HitTestInvisible);
+	if (GetWorld() && duracao > 0.0f)
+		GetWorld()->GetTimerManager().SetTimer(timer_mensagem_temporaria, this, &UHUDJogador::OcultarMensagemTemporaria, duracao, false);
 }

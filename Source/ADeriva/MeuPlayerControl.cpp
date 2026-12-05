@@ -12,6 +12,7 @@
 #include "Fenolftaleina.h"
 #include "Isqueiro.h"
 #include "PuzzleRitual.h"
+#include "PuzzlePiscina.h"
 #include "TelaInventario.h"
 #include "TelaMorte.h"
 #include "Blueprint/UserWidget.h"
@@ -21,6 +22,16 @@
 #include "InputCoreTypes.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "Kismet/GameplayStatics.h"
+
+namespace {
+	bool EhPecaPuzzlePiscina(const AActor* ator) {
+		return IsValid(ator) && (
+			ator->ActorHasTag(FName(TEXT("Piscina_AlavancaEsquerda"))) ||
+			ator->ActorHasTag(FName(TEXT("Piscina_BracoDireito"))) ||
+			ator->ActorHasTag(FName(TEXT("Piscina_BracoEsquerdo"))) ||
+			ator->ActorHasTag(FName(TEXT("Piscina_AlavancaDireita"))));
+	}
+}
 
 AMeuPlayerController::AMeuPlayerController()
 {
@@ -62,6 +73,22 @@ void AMeuPlayerController::AtualizarDicaInteracao()
 	parametros.AddIgnoredActor(this);
 	if (APawn* jogador = GetPawn()) parametros.AddIgnoredActor(jogador);
 	const bool atingiu = GetWorld() && GetWorld()->LineTraceSingleByChannel(resultado, origem, fim, ECC_Visibility, parametros);
+
+	AActor* ator_mirado = atingiu ? resultado.GetActor() : nullptr;
+	if (EhPecaPuzzlePiscina(ator_mirado)) {
+		APuzzlePiscina* puzzle_piscina = Cast<APuzzlePiscina>(UGameplayStatics::GetActorOfClass(this, APuzzlePiscina::StaticClass()));
+		if (IsValid(puzzle_piscina) && !puzzle_piscina->EstaResolvido()) {
+			hub->AtualizarMira(true, true);
+			const FVector2D tamanho_viewport = UWidgetLayoutLibrary::GetViewportSize(this);
+			const float escala_viewport = UWidgetLayoutLibrary::GetViewportScale(this);
+			const FVector2D posicao = (tamanho_viewport / FMath::Max(escala_viewport, 0.01f)) * 0.5f + FVector2D(0.0f, 42.0f);
+			hub->AtualizarInteracao(FText::FromString(TEXT("Acionar [E]")), posicao, true);
+		} else {
+			hub->AtualizarInteracao(FText::GetEmpty(), FVector2D::ZeroVector, false);
+		}
+		return;
+	}
+
 	AVelaRitual* vela_ritual = atingiu ? Cast<AVelaRitual>(resultado.GetActor()) : nullptr;
 	if (IsValid(vela_ritual)) {
 		AJogador* jogador = Cast<AJogador>(GetPawn());
@@ -282,12 +309,22 @@ void AMeuPlayerController::InteragirComPorta()
 	parametros.AddIgnoredActor(this);
 	parametros.AddIgnoredActor(jogador);
 	if (GetWorld()->LineTraceSingleByChannel(resultado, origem, fim, ECC_Visibility, parametros)) {
-		if (ADocumento* documento_no_cenario = Cast<ADocumento>(resultado.GetActor())) {
+		AActor* ator_atingido = resultado.GetActor();
+		if (EhPecaPuzzlePiscina(ator_atingido)) {
+			APuzzlePiscina* puzzle_piscina = Cast<APuzzlePiscina>(UGameplayStatics::GetActorOfClass(this, APuzzlePiscina::StaticClass()));
+			if (IsValid(puzzle_piscina) && !puzzle_piscina->EstaResolvido()) {
+				const FText mensagem = puzzle_piscina->RegistrarInteracao(ator_atingido);
+				if (hub && !mensagem.IsEmpty())
+					hub->MostrarMensagemTemporaria(mensagem);
+			}
+			return;
+		}
+		if (ADocumento* documento_no_cenario = Cast<ADocumento>(ator_atingido)) {
 			if (documento_no_cenario->PodeSerColetado())
 				inventario_jogador->AdicionarDocumento(documento_no_cenario);
 			return;
 		}
-		if (AItem* item_no_cenario = Cast<AItem>(resultado.GetActor())) {
+		if (AItem* item_no_cenario = Cast<AItem>(ator_atingido)) {
 			inventario_jogador->AdicionarItem(item_no_cenario);
 			return;
 		}

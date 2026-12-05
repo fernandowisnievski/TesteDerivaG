@@ -20,14 +20,17 @@ protected:
 	UPROPERTY(Transient) UTextBlock *texto_item_na_mao = nullptr;
 	UPROPERTY(Transient) UTextBlock *texto_descricao_item = nullptr;
 	UPROPERTY(Transient) UTextBlock *texto_interacao = nullptr;
+	UPROPERTY(Transient) UTextBlock *texto_mensagem_temporaria = nullptr;
 	UPROPERTY(Transient) TArray<UBorder*> elementos_mira;
 	UPROPERTY(Transient) UCanvasPanelSlot *slot_interacao = nullptr;
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "HUDJogador") FText objetivo;
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "HUDJogador") TArray<AItem *> atalhos;
+	UPROPERTY(Transient) FText objetivo;
+	UPROPERTY(Transient) TArray<AItem *> atalhos;
 	FTimerHandle timer_nome_item;
+	FTimerHandle timer_mensagem_temporaria;
 	virtual void NativeOnInitialized() override;
 	void CriarHUDNativo();
 	void OcultarNomeItem();
+	void OcultarMensagemTemporaria();
 public:
 	UHUDJogador(const FObjectInitializer &ObjectInitializer);
 	UFUNCTION(BlueprintCallable, Category = "HUDJogador") void AtualizarBarraVida(APawn* Jogador);
@@ -37,4 +40,5 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "HUDJogador") void AtualizarItemNaMao(AItem *item);
 	UFUNCTION(BlueprintCallable, Category = "HUDJogador") void AtualizarInteracao(const FText &texto, const FVector2D &posicao_tela, bool visivel);
 	UFUNCTION(BlueprintCallable, Category = "HUDJogador") void AtualizarMira(bool alvo_interativo, bool visivel);
+	UFUNCTION(BlueprintCallable, Category = "HUDJogador") void MostrarMensagemTemporaria(const FText& mensagem, float duracao = 2.8f);
 };
