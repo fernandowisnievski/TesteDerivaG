@@ -39,6 +39,7 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "PlayerController") void AtualizarBateriaLanternaHUD();
 	UFUNCTION(BlueprintCallable, Category = "PlayerController") void AtualizarItemNaMaoHUD();
 	UFUNCTION(BlueprintCallable, Category = "PlayerController") void AtualizarObjetivo(const FText& novo_objetivo);
+	UFUNCTION(BlueprintCallable, Category = "PlayerController") void MostrarMensagemTemporaria(const FText& mensagem, float duracao = 2.8f);
 	UFUNCTION(BlueprintCallable, Category = "Porta") void AdicionarPortasProximas(const TArray<APorta*>& novas_portas, const FVector& centro_trigger);
 	UFUNCTION(BlueprintCallable, Category = "Porta") void RemoverPortasProximas(const TArray<APorta*>& portas_a_remover);
 	UFUNCTION(BlueprintCallable, Category = "PlayerController") void InteragirComPorta();
