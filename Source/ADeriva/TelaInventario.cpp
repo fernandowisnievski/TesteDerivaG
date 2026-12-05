@@ -1,5 +1,6 @@
 // Implementação da interface do inventário.
 #include "TelaInventario.h"
+#include "Garrafa.h"
 
 #include "Blueprint/WidgetTree.h"
 #include "Components/Border.h"
@@ -9,6 +10,7 @@
 #include "Components/HorizontalBox.h"
 #include "Components/HorizontalBoxSlot.h"
 #include "Components/Image.h"
+#include "Components/SkeletalMeshComponent.h"
 #include "Components/ScrollBox.h"
 #include "Components/SizeBox.h"
 #include "Components/TextBlock.h"
@@ -327,7 +329,21 @@ void UTelaInventario::SelecionarDocumento(ADocumento *documento) {
 }
 
 void UTelaInventario::AtualizarPrevia3D(AItem *item) {
-	if (!IsValid(item) || !item->ObterMalhaItem() || !item->ObterMalhaItem()->GetStaticMesh()) {
+	if (!IsValid(item)) {
+		if (IsValid(visualizador_item))
+			visualizador_item->SetActorHiddenInGame(true);
+		return;
+	}
+
+	USkeletalMeshComponent *malha_esqueletica = nullptr;
+	if (AGarrafa *garrafa = Cast<AGarrafa>(item))
+		malha_esqueletica = garrafa->ObterMalhaEsqueletica();
+
+	UStaticMeshComponent *malha_estatica = item->ObterMalhaItem();
+	const bool possui_malha_esqueletica = IsValid(malha_esqueletica) && malha_esqueletica->GetSkeletalMesh();
+	const bool possui_malha_estatica = IsValid(malha_estatica) && malha_estatica->GetStaticMesh();
+
+	if (!possui_malha_esqueletica && !possui_malha_estatica) {
 		if (IsValid(visualizador_item))
 			visualizador_item->SetActorHiddenInGame(true);
 		return;
@@ -350,7 +366,10 @@ void UTelaInventario::AtualizarPrevia3D(AItem *item) {
 
 	if (IsValid(visualizador_item)) {
 		visualizador_item->SetActorHiddenInGame(false);
-		visualizador_item->Configurar(item->ObterMalhaItem(), render_target_previa);
+		if (possui_malha_esqueletica)
+			visualizador_item->Configurar(malha_esqueletica, render_target_previa);
+		else
+			visualizador_item->Configurar(malha_estatica, render_target_previa);
 	}
 }
 
