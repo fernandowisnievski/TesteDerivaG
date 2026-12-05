@@ -44,7 +44,7 @@ public:
 	bool Interagir(UInventario* inventario);
 
 	UFUNCTION(BlueprintPure, Category = "Mesa")
-	bool EstaOcupada() const { return IsValid(garrafa_colocada); }
+	bool EstaOcupada() const;
 
 	UFUNCTION(BlueprintPure, Category = "Mesa")
 	bool EstaBloqueada() const { return bInteracaoBloqueada; }
