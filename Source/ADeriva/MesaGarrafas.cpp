@@ -3,6 +3,7 @@
 #include "Components/BoxComponent.h"
 #include "Components/SceneComponent.h"
 #include "Components/StaticMeshComponent.h"
+#include "Components/SkeletalMeshComponent.h"
 #include "Garrafa.h"
 #include "Inventario.h"
 #include "PuzzleGarrafas.h"
@@ -73,9 +74,11 @@ bool AMesaGarrafas::Interagir(UInventario* inventario)
 	garrafa->SetOwner(this);
 	garrafa->SetActorHiddenInGame(false);
 	garrafa->SetActorEnableCollision(false);
-	garrafa->ObterMalhaEsqueletica()->SetSimulatePhysics(false);
+	if (USkeletalMeshComponent* malha_garrafa = garrafa->ObterMalhaEsqueletica())
+		malha_garrafa->SetSimulatePhysics(false);
+	const FVector escala_garrafa = garrafa->GetActorScale3D();
 	garrafa->AttachToComponent(ponto_garrafa, FAttachmentTransformRules::SnapToTargetNotIncludingScale);
-	garrafa->SetActorRelativeTransform(FTransform::Identity);
+	garrafa->SetActorRelativeTransform(FTransform(FRotator::ZeroRotator, FVector::ZeroVector, escala_garrafa));
 	garrafa_colocada = garrafa;
 
 	if (APuzzleGarrafas* puzzle = Cast<APuzzleGarrafas>(
@@ -92,6 +95,7 @@ void AMesaGarrafas::BloquearInteracao()
 	if (IsValid(garrafa_colocada))
 	{
 		garrafa_colocada->SetActorEnableCollision(false);
-		garrafa_colocada->ObterMalhaEsqueletica()->SetSimulatePhysics(false);
+		if (USkeletalMeshComponent* malha_garrafa = garrafa_colocada->ObterMalhaEsqueletica())
+			malha_garrafa->SetSimulatePhysics(false);
 	}
 }
