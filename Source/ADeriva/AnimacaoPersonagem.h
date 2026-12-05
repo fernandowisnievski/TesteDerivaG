@@ -25,8 +25,22 @@ public:
 	UPROPERTY(BlueprintReadOnly, Category = "Animação|Estado")
 	bool bEstaNoAr = false;
 
+	// Velocidade vertical: positiva na subida e negativa na descida.
+	UPROPERTY(BlueprintReadOnly, Category = "Animação|Movimento")
+	float VelocidadeVertical = 0.0f;
+
+	UPROPERTY(BlueprintReadOnly, Category = "Animação|Estado")
+	bool bEstaSubindo = false;
+
+	UPROPERTY(BlueprintReadOnly, Category = "Animação|Estado")
+	bool bEstaAterrissando = false;
+
 	UPROPERTY(BlueprintReadOnly, Category = "Animação|Estado")
 	bool bEstaAgachado = false;
 
 	virtual void NativeUpdateAnimation(float DeltaSeconds) override;
+
+private:
+	bool bEstavaNoAr = false;
+	float TempoAterrissagemRestante = 0.0f;
 };
