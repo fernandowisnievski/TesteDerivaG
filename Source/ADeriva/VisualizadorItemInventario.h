@@ -8,6 +8,7 @@
 class UPointLightComponent;
 class USceneCaptureComponent2D;
 class UStaticMeshComponent;
+class USkeletalMeshComponent;
 class UTextureRenderTarget2D;
 
 UCLASS()
@@ -20,6 +21,9 @@ protected:
 
 	UPROPERTY(VisibleAnywhere, Category = "Visualização")
 	UStaticMeshComponent *malha_visualizada;
+
+	UPROPERTY(VisibleAnywhere, Category = "Visualização")
+	USkeletalMeshComponent *malha_esqueletica_visualizada;
 
 	UPROPERTY(VisibleAnywhere, Category = "Visualização")
 	USceneCaptureComponent2D *captura;
@@ -35,4 +39,5 @@ public:
 	virtual void Tick(float DeltaSeconds) override;
 
 	void Configurar(UStaticMeshComponent *malha_origem, UTextureRenderTarget2D *destino, bool rotacionar = true);
+	void Configurar(USkeletalMeshComponent *malha_origem, UTextureRenderTarget2D *destino, bool rotacionar = true);
 };
