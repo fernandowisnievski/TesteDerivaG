@@ -75,7 +75,7 @@ void AVisualizadorItemInventario::Configurar(UStaticMeshComponent *malha_origem,
 }
 
 void AVisualizadorItemInventario::Configurar(USkeletalMeshComponent *malha_origem, UTextureRenderTarget2D *destino, bool rotacionar) {
-	if (!malha_origem || !malha_origem->GetSkeletalMesh() || !destino)
+	if (!malha_origem || !malha_origem->SkeletalMesh || !destino)
 		return;
 
 	bRotacionar = rotacionar;
@@ -84,7 +84,7 @@ void AVisualizadorItemInventario::Configurar(USkeletalMeshComponent *malha_orige
 
 	malha_visualizada->SetVisibility(false);
 	malha_esqueletica_visualizada->SetVisibility(true);
-	malha_esqueletica_visualizada->SetSkeletalMesh(malha_origem->GetSkeletalMesh());
+	malha_esqueletica_visualizada->SetSkeletalMesh(malha_origem->SkeletalMesh);
 	malha_esqueletica_visualizada->SetRelativeRotation(FRotator::ZeroRotator);
 	malha_esqueletica_visualizada->SetRelativeScale3D(FVector(1.0f));
 	malha_esqueletica_visualizada->SetRelativeLocation(FVector::ZeroVector);
@@ -92,7 +92,7 @@ void AVisualizadorItemInventario::Configurar(USkeletalMeshComponent *malha_orige
 	for (int32 indice = 0; indice < malha_origem->GetNumMaterials(); ++indice)
 		malha_esqueletica_visualizada->SetMaterial(indice, malha_origem->GetMaterial(indice));
 
-	const FBoxSphereBounds limites = malha_origem->GetSkeletalMesh()->GetBounds();
+	const FBoxSphereBounds limites = malha_origem->SkeletalMesh->GetBounds();
 	const float maior_dimensao = limites.BoxExtent.GetAbsMax() * 2.0f;
 	const float escala = maior_dimensao > KINDA_SMALL_NUMBER ? 110.0f / maior_dimensao : 1.0f;
 	malha_esqueletica_visualizada->SetRelativeScale3D(FVector(escala));
@@ -110,6 +110,6 @@ void AVisualizadorItemInventario::Tick(float DeltaSeconds) {
 	const FRotator rotacao(0.0f, 18.0f * DeltaSeconds, 0.0f);
 	if (malha_visualizada && malha_visualizada->IsVisible() && malha_visualizada->GetStaticMesh())
 		malha_visualizada->AddLocalRotation(rotacao);
-	else if (malha_esqueletica_visualizada && malha_esqueletica_visualizada->IsVisible() && malha_esqueletica_visualizada->GetSkeletalMesh())
+	else if (malha_esqueletica_visualizada && malha_esqueletica_visualizada->IsVisible() && malha_esqueletica_visualizada->SkeletalMesh)
 		malha_esqueletica_visualizada->AddLocalRotation(rotacao);
 }
