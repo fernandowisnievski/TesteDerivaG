@@ -6,6 +6,7 @@
 #include "Garrafa.h"
 #include "Inventario.h"
 #include "PuzzleGarrafas.h"
+#include "Kismet/GameplayStatics.h"
 
 AMesaGarrafas::AMesaGarrafas()
 {
